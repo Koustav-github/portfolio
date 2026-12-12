@@ -50,7 +50,22 @@ const stack = [
 ];
 
 const projects = [
-  { title: "Verity", description: "CI/CD for ML models — automated evaluation gating, a versioned registry, containerized serving, and production monitoring, with zero manual deployment steps.", tags: ["Python", "MLOps", "CI/CD"], github: "https://github.com/Koustav-github/Verity", featured: true },
+  {
+    title: "Protocol X",
+    description:
+      "Tool-call guard classifier built for mastyf.ai. Replaced a 1.5B-parameter LLM guard with a ~421M-parameter encoder that judges each MCP tool call or result in one forward pass: held-out attacks caught rose from 5.3% to 98.7%, and an int8 ONNX build checks a call in 0.27 s on CPU in production on AWS. Cut AgentDojo attack success from 19.8% to 0.3% across 349 attacked cases with no loss on normal tasks, and caught 82.7% of 777 red-team attacks disguised in structures it never trained on.",
+    tags: ["PyTorch", "Transformers", "ONNX Runtime", "FastAPI", "AWS EC2"],
+    live: "https://www.mastyf.ai/protocol-x",
+    featured: true,
+  },
+  {
+    title: "Verity",
+    description:
+      "CI/CD for ML models. Takes a trained scikit-learn, XGBoost or LightGBM model, identifies it with LLM help, gates it on quality and system checks, versions it and serves it in its own Fargate container (about 24 ms proxy overhead). Monitoring re-scores live quality as delayed labels arrive over rolling 15-minute windows and raises CloudWatch alerts with a cooldown.",
+    tags: ["FastAPI", "XGBoost", "PostgreSQL", "Docker", "ECS Fargate"],
+    github: "https://github.com/Koustav-github/Verity",
+    featured: true,
+  },
   { title: "FreshlyFishy", description: "An AI/ML project built in Python.", tags: ["Python", "ML"], github: "https://github.com/Koustav-github?tab=repositories", image: "/Freshly_fishy.webp" },
 ];
 
