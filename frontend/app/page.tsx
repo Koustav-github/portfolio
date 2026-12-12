@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Mail, Linkedin, GitPullRequest, Star, Github } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, Linkedin, GitPullRequest, Star, Github, Briefcase } from "lucide-react";
 import Reveal, { fadeUp, stagger } from "@/components/Reveal";
 import FlipText from "@/components/FlipText";
 import StackCard from "@/components/StackCard";
@@ -56,6 +56,30 @@ const stackGroups = [
   { label: "AI / ML", color: "var(--ai)", items: ["PyTorch", "TensorFlow", "scikit-learn", "Hugging Face", "LangChain", "LangGraph", "RAG", "pandas"] },
   { label: "Others", color: "var(--chain)", items: ["C++", "MLflow", "Kubernetes", "System Design", "Kafka", "Redis", "gRPC", "Docker"] },
 ];
+
+const internship = {
+  company: "mastyf.ai",
+  what: "Security gateway for AI agents' MCP tool calls",
+  role: "AI/ML Intern",
+  period: "Oct 2026 — Mar 2027",
+  prs: "107 PRs merged",
+  accent: "var(--chain)",
+  title: "Built Protocol X, the model that screens every agent tool call",
+  points: [
+    "Owned the tool-call guard end to end, from training data to production serving on AWS: replaced a 1.5B-parameter LLM guard with a ~421M-parameter encoder that judges each MCP call or result in a single forward pass, served as an int8 ONNX build on CPU.",
+    "Red-teamed the agent firewall with a custom attack engine that hid known injection payloads in 6 formats the model had never seen. Revived the broken CI protocol fuzzer and closed the 4 policy bypasses it found.",
+    "Top contributor to the repo: OAuth sign-in, Razorpay checkout, a hosted model API with scoped keys and rate limits, EC2 deploy scripts, the Python and TypeScript agent libraries, a VS Code extension and a GitHub Action.",
+  ],
+  metrics: [
+    { from: "5.3%", to: "98.7%", l: "held-out attacks caught" },
+    { from: "3.5 s", to: "0.27 s", l: "check time per call (CPU)" },
+    { from: "19.8%", to: "0.3%", l: "AgentDojo attack success" },
+    { from: "", to: "82.7%", l: "of 777 disguised red-team attacks caught" },
+  ],
+  diff: "+75.5k / −31.4k",
+  tags: ["PyTorch", "Transformers", "ONNX Runtime", "FastAPI", "AWS EC2", "TypeScript"],
+  href: "https://www.mastyf.ai/",
+};
 
 const experience = [
   {
@@ -223,20 +247,21 @@ export default function HomePage() {
         </Reveal>
       </section>
 
-      {/* ── Work experience (open source) ─────────────────── */}
+      {/* ── Work experience ───────────────────────────────── */}
       <Reveal id="work" className="mx-auto max-w-shell wrap-gutter py-20">
         <motion.div variants={fadeUp} className="mb-10 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <h2 className="eyebrow mb-6">Work Experience — Open Source</h2>
+            <h2 className="eyebrow mb-6">Work Experience</h2>
             <p className="font-display text-3xl leading-tight text-fg sm:text-4xl">
-              Patches merged into the tools
+              Shipping security for AI agents,
               <br />
-              I build on.
+              and patches in the tools I build on.
             </p>
           </div>
-          <dl className="flex gap-x-10 gap-y-5">
+          <dl className="flex flex-wrap gap-x-10 gap-y-5">
             {[
-              { n: "3", l: "Merged PRs" },
+              { n: "107", l: "PRs at mastyf.ai" },
+              { n: "3", l: "Upstream PRs" },
               { n: "59k+", l: "Stars combined" },
             ].map((s) => (
               <div key={s.l}>
@@ -247,6 +272,86 @@ export default function HomePage() {
           </dl>
         </motion.div>
 
+        {/* internship */}
+        <motion.h3 variants={fadeUp} className="eyebrow mb-4">Internship</motion.h3>
+        <div className="focus-peek mb-14 border-t border-line">
+          <motion.div variants={fadeUp} style={{ ["--accent" as string]: internship.accent }}>
+            <a
+              href={internship.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative grid grid-cols-[auto_1fr] items-start gap-x-5 gap-y-4 border-b border-line py-7 transition-colors sm:grid-cols-[5rem_minmax(0,15rem)_1fr_auto] sm:items-center sm:gap-x-8"
+            >
+              <span className="pointer-events-none absolute left-0 top-0 h-full w-0.5 origin-top scale-y-0 bg-accent transition-transform duration-300 ease-out group-hover:scale-y-100" />
+
+              <span className="font-mono text-sm text-fg-faint tabular-nums transition-colors group-hover:text-accent sm:pl-2">
+                01
+              </span>
+
+              {/* company identity */}
+              <div className="min-w-0">
+                <div className="truncate font-mono text-sm text-fg">
+                  <FlipText label={internship.company} light={internship.accent} />
+                </div>
+                <div className="mt-1.5 text-xs text-fg-faint">{internship.what}</div>
+                <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-[11px] text-fg-faint">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Briefcase size={11} /> {internship.period}
+                  </span>
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5"
+                    style={{ color: internship.accent, borderColor: "color-mix(in srgb, currentColor 34%, transparent)" }}
+                  >
+                    <GitPullRequest size={11} /> {internship.prs}
+                  </span>
+                </div>
+              </div>
+
+              {/* the role */}
+              <div className="col-span-2 sm:col-span-1">
+                <div className="font-mono text-[11px] uppercase tracking-wider" style={{ color: internship.accent }}>
+                  {internship.role}
+                </div>
+                <h3 className="mt-1.5 font-display text-xl leading-snug text-fg sm:text-2xl">{internship.title}</h3>
+                <ul className="mt-3 max-w-2xl space-y-2 text-sm leading-relaxed text-fg-mute">
+                  {internship.points.map((p) => (
+                    <li key={p} className="relative pl-4">
+                      <span className="absolute left-0 top-[0.6em] h-1 w-1 rounded-full bg-accent" />
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+                <dl className="mt-5 grid max-w-2xl grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line lg:grid-cols-4">
+                  {internship.metrics.map((m) => (
+                    <div key={m.l} className="bg-bg px-3.5 py-3">
+                      <dt className="font-mono text-sm tabular-nums text-fg">
+                        {m.from && <span className="text-fg-faint line-through decoration-1">{m.from}</span>}
+                        {m.from && <span className="mx-1 text-fg-faint">→</span>}
+                        <span style={{ color: internship.accent }}>{m.to}</span>
+                      </dt>
+                      <dd className="mt-1 text-[11px] leading-snug text-fg-faint">{m.l}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                  {internship.tags.map((t) => (
+                    <span key={t} className="chip">{t}</span>
+                  ))}
+                  <span className="ml-1 font-mono text-[11px] text-fg-faint tabular-nums">
+                    {internship.diff}
+                  </span>
+                </div>
+              </div>
+
+              <span className="hidden h-11 w-11 place-items-center rounded-full border border-line text-fg-mute transition-all duration-300 group-hover:border-accent group-hover:text-accent sm:grid">
+                <ArrowUpRight size={18} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </span>
+            </a>
+          </motion.div>
+        </div>
+
+        {/* open source */}
+        <motion.h3 variants={fadeUp} className="eyebrow mb-4">Open Source — merged upstream</motion.h3>
         <div className="focus-peek border-t border-line">
           {experience.map((e) => (
             <motion.div key={e.repo} variants={fadeUp} style={{ ["--accent" as string]: e.accent }}>
