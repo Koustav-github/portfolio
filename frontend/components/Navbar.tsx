@@ -10,10 +10,10 @@ import { clsx } from "clsx";
 import FlipText from "./FlipText";
 
 const links = [
-  { href: "/", label: "Index", dot: "var(--fg-faint)" },
-  { href: "/webdev", label: "WebDev", dot: "var(--web)" },
-  { href: "/ai-ml", label: "AI/ML", dot: "var(--ai)" },
-  { href: "/others", label: "Others", dot: "var(--chain)" },
+  { href: "/", label: "Index", color: "var(--fg-faint)" },
+  { href: "/webdev", label: "WebDev", color: "var(--web)" },
+  { href: "/ai-ml", label: "AI/ML", color: "var(--ai)" },
+  { href: "/others", label: "Others", color: "var(--chain)" },
 ];
 
 export default function Navbar() {
@@ -61,8 +61,8 @@ export default function Navbar() {
                       aria-hidden
                       className="absolute inset-0 rounded-xl"
                       style={{
-                        background: `color-mix(in srgb, ${l.dot} 16%, transparent)`,
-                        boxShadow: `inset 0 -2px 0 ${l.dot}`,
+                        background: `color-mix(in srgb, ${l.color} 16%, transparent)`,
+                        boxShadow: `inset 0 -2px 0 ${l.color}`,
                       }}
                       transition={{ type: "spring", stiffness: 380, damping: 32, mass: 0.7 }}
                     />
@@ -70,18 +70,11 @@ export default function Navbar() {
                   <Link
                     href={l.href}
                     className={clsx(
-                      "group relative z-10 flex items-center gap-2 rounded-xl px-3.5 py-2 font-mono text-[13px] transition-colors",
+                      "group relative z-10 flex items-center rounded-xl px-3.5 py-2 font-mono text-[13px] transition-colors",
                       active ? "text-fg" : "text-fg-faint hover:text-fg-mute"
                     )}
                   >
-                    <span
-                      className={clsx(
-                        "h-1.5 w-1.5 rounded-full transition-opacity",
-                        active ? "opacity-100" : "opacity-40 group-hover:opacity-80"
-                      )}
-                      style={{ background: l.dot }}
-                    />
-                    <FlipText label={l.label} light={l.dot} />
+                    <FlipText label={l.label} light={l.color} />
                   </Link>
                 </li>
               );
@@ -113,12 +106,11 @@ export default function Navbar() {
                   <Link
                     href={l.href}
                     className={clsx(
-                      "flex items-center gap-3 rounded-xl px-3 py-3 font-mono text-sm transition-colors",
+                      "flex items-center rounded-xl px-3 py-3 font-mono text-sm transition-colors",
                       active ? "bg-surface text-fg" : "text-fg-mute hover:text-fg"
                     )}
                   >
-                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: l.dot }} />
-                    <FlipText label={l.label} light={l.dot} />
+                    <FlipText label={l.label} light={l.color} />
                   </Link>
                 </li>
               );
