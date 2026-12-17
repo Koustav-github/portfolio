@@ -46,12 +46,6 @@ const disciplines = [
   },
 ];
 
-const meta = [
-  { k: "Role", v: "Software Developer"},
-  { k: "Focus", v: "Web · AI/ML · Systems" },
-  { k: "Based", v: "Jadavpur University, KOL, IN" },
-];
-
 const stackGroups = [
   { label: "WebDev", color: "var(--web)", items: ["Next.js", "React", "TypeScript", "Node", "FastAPI", "Tailwind", "PostgreSQL", "Prisma"] },
   { label: "AI / ML", color: "var(--ai)", items: ["PyTorch", "TensorFlow", "scikit-learn", "Hugging Face", "LangChain", "LangGraph", "RAG", "pandas"] },
@@ -189,19 +183,6 @@ export default function HomePage() {
                 <FlipText label="Start a project" light="var(--fg)" />
               </a>
             </motion.div>
-
-            {/* meta strip */}
-            <motion.dl
-              variants={fadeUp}
-              className="mt-16 grid max-w-2xl grid-cols-1 gap-px overflow-hidden rounded-[4px] border border-line bg-line sm:grid-cols-3"
-            >
-              {meta.map((m) => (
-                <div key={m.k} className="bg-bg px-5 py-4">
-                  <dt className="eyebrow mb-1.5">{m.k}</dt>
-                  <dd className="font-mono text-sm text-fg">{m.v}</dd>
-                </div>
-              ))}
-            </motion.dl>
           </motion.div>
         </div>
       </section>
