@@ -89,7 +89,7 @@ export default function Loader() {
                 initial={{ y: "110%" }}
                 animate={{ y: 0 }}
                 transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-                className="font-display text-2xl text-fg"
+                className="gilded !ml-0 text-3xl"
               >
                 Koustav Manna
               </motion.p>

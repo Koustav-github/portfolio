@@ -127,7 +127,7 @@ export default function HomePage() {
 
             <motion.h1
               variants={fadeUp}
-              className="font-display text-[clamp(2.9rem,11vw,8.5rem)] text-fg"
+              className="gilded text-[clamp(4rem,11vw,8.5rem)] !leading-[0.98]"
             >
               Koustav
               <br />
