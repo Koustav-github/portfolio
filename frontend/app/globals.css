@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -76,14 +76,18 @@ body {
   text-wrap: balance;
 }
 .heading {
-  width: fit-content; /* so the gradient spans the words, not the column */
-  padding-bottom: 0.12em; /* keeps descenders inside the clipped background */
-  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(2.5rem, 5.5vw, 4rem);
   font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  width: fit-content; /* so the gradient spans the words, not the column */
+  /* room for slanted strokes and descenders inside the clipped background */
+  padding: 0 0.12em 0.16em;
+  margin-left: -0.12em;
   color: transparent;
-  background: linear-gradient(100deg, #ffffff 15%, #f4d58a 60%, #d6a84a 100%);
+  background: linear-gradient(105deg, #fff3c4 0%, #f2cc60 28%, #c8901f 58%, #f6dc8b 80%, #c08a1e 100%);
   -webkit-background-clip: text;
   background-clip: text;
 }
