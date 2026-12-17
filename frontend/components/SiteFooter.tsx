@@ -23,7 +23,7 @@ export default function SiteFooter() {
       <div className="mx-auto max-w-shell wrap-gutter py-12">
         <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="eyebrow mb-3">Currently — open to freelance work</p>
+            <p className="mb-3 text-sm text-fg-mute">Open to freelance work</p>
             <Link
               href="/#contact"
               className="font-display text-2xl text-fg transition-colors hover:text-fg-mute"

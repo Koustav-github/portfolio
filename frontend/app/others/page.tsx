@@ -135,13 +135,13 @@ export default function OthersPage() {
 
             <div className="mt-10 grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
               <div>
-                <motion.p variants={fadeUp} className="eyebrow mb-5" style={{ color: "var(--accent)" }}>
-                  Thread 03 — Others
+                <motion.p variants={fadeUp} className="subheading mb-5">
+                  Others
                 </motion.p>
                 <motion.h1 variants={fadeUp} className="font-display text-[clamp(2.6rem,8vw,5.5rem)] text-fg">
                   Systems, markets
                   <br />
-                  <span style={{ color: "var(--accent)" }}>&amp; pipelines.</span>
+                  &amp; pipelines.
                 </motion.h1>
                 <motion.p variants={fadeUp} className="mt-7 max-w-lg text-pretty leading-relaxed text-fg-mute">
                   The rest of the stack I care about — scalable system design,
@@ -168,7 +168,7 @@ export default function OthersPage() {
         <div className="mx-auto grid max-w-shell grid-cols-2 gap-px overflow-hidden wrap-gutter sm:grid-cols-4">
           {domainBar.map((s) => (
             <motion.div key={s.k} variants={fadeUp} className="py-6">
-              <div className="eyebrow mb-1.5">{s.k}</div>
+              <div className="mb-1 text-sm text-fg-mute">{s.k}</div>
               <div className="font-mono text-sm text-fg">{s.v}</div>
             </motion.div>
           ))}
@@ -177,7 +177,7 @@ export default function OthersPage() {
 
       {/* ── Pillars ───────────────────────────────────────── */}
       <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
-        <motion.h2 variants={fadeUp} className="eyebrow mb-10">Three threads</motion.h2>
+        <motion.h2 variants={fadeUp} className="heading mb-10">Three threads</motion.h2>
         <div className="focus-dim grid gap-4 lg:grid-cols-3">
           {pillars.map((p, i) => {
             return (
@@ -212,8 +212,8 @@ export default function OthersPage() {
       {/* ── MLOps loop ────────────────────────────────────── */}
       <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
         <motion.div variants={fadeUp} className="mb-10">
-          <h2 className="eyebrow mb-3">MLOps</h2>
-          <p className="font-display text-3xl leading-tight text-fg">
+          <h2 className="heading">MLOps</h2>
+          <p className="mt-4 max-w-xl text-lg leading-relaxed text-fg">
             A model isn&apos;t done when it trains.
           </p>
           <p className="mt-4 max-w-xl text-pretty leading-relaxed text-fg-mute">
@@ -257,7 +257,7 @@ export default function OthersPage() {
 
       {/* ── Stack ─────────────────────────────────────────── */}
       <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
-        <motion.h2 variants={fadeUp} className="eyebrow mb-10">Toolkit</motion.h2>
+        <motion.h2 variants={fadeUp} className="heading mb-10">Toolkit</motion.h2>
         <div className="focus-dim grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {stack.map((s) => (
             <motion.div key={s.group} variants={fadeUp}>
@@ -270,8 +270,8 @@ export default function OthersPage() {
       {/* ── Code ──────────────────────────────────────────── */}
       <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
         <motion.div variants={fadeUp} className="mb-8">
-          <h2 className="eyebrow mb-3">System design</h2>
-          <p className="font-display text-3xl leading-tight text-fg">Architecture, cached with Redis.</p>
+          <h2 className="heading">System design</h2>
+          <p className="mt-4 max-w-xl text-lg leading-relaxed text-fg">Architecture, cached with Redis.</p>
         </motion.div>
         <motion.div variants={fadeUp}>
           <CodeBlock code={code} filename="cache.py" lang="py" label="Python" maxHeight={460} />
@@ -280,9 +280,9 @@ export default function OthersPage() {
 
       {/* ── Projects ──────────────────────────────────────── */}
       <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
-        <motion.div variants={fadeUp} className="mb-10 flex items-baseline justify-between">
-          <h2 className="eyebrow">Selected work</h2>
-          <span className="font-mono text-xs text-fg-faint">{projects.length} projects</span>
+        <motion.div variants={fadeUp} className="mb-10 flex items-baseline justify-between gap-4">
+          <h2 className="heading">Selected work</h2>
+          <span className="shrink-0 text-sm text-fg-mute">{projects.length} projects</span>
         </motion.div>
         <div className="focus-dim grid gap-5 sm:grid-cols-2">
           {projects.map((p, i) => (
@@ -295,7 +295,7 @@ export default function OthersPage() {
 
       {/* ── Focus ─────────────────────────────────────────── */}
       <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
-        <motion.h2 variants={fadeUp} className="eyebrow mb-10">Focus</motion.h2>
+        <motion.h2 variants={fadeUp} className="heading mb-10">Focus</motion.h2>
         <div className="focus-dim grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {focus.map((s, i) => (
             <motion.div key={s.t} variants={fadeUp} className="group relative flex flex-col overflow-hidden border border-line p-6 transition-[transform,border-color] duration-300 hover:-translate-y-1.5 hover:border-line-strong">
@@ -306,7 +306,7 @@ export default function OthersPage() {
                 {String(i + 1).padStart(2, "0")}
               </span>
               <div className="relative">
-                <h3 className="font-mono text-sm text-fg">
+                <h3 className="font-display text-lg leading-tight text-fg">
                   <FlipText label={s.t} light="var(--accent)" />
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-fg-mute">{s.d}</p>

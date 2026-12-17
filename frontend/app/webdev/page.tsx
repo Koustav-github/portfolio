@@ -84,13 +84,13 @@ export default function WebDevPage() {
 
             <div className="mt-10 grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
               <div>
-                <motion.p variants={fadeUp} className="eyebrow mb-5" style={{ color: "var(--accent)" }}>
-                  Thread 01 — Web Development
+                <motion.p variants={fadeUp} className="subheading mb-5">
+                  Web Development
                 </motion.p>
                 <motion.h1 variants={fadeUp} className="font-display text-[clamp(2.6rem,8vw,5.5rem)] text-fg">
                   The full stack,
                   <br />
-                  <span style={{ color: "var(--accent)" }}>end to end.</span>
+                  end to end.
                 </motion.h1>
                 <motion.p variants={fadeUp} className="mt-7 max-w-lg text-pretty leading-relaxed text-fg-mute">
                   Performant, accessible web applications — from pixel-precise interfaces
@@ -115,7 +115,7 @@ export default function WebDevPage() {
 
       {/* ── Stack ─────────────────────────────────────────── */}
       <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
-        <motion.h2 variants={fadeUp} className="eyebrow mb-10">Stack</motion.h2>
+        <motion.h2 variants={fadeUp} className="heading mb-10">Stack</motion.h2>
         <div className="focus-dim grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {stack.map((s) => (
             <motion.div key={s.group} variants={fadeUp}>
@@ -129,8 +129,8 @@ export default function WebDevPage() {
       <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.15fr] lg:items-start">
           <motion.div variants={fadeUp}>
-            <h2 className="eyebrow mb-5">How I write code</h2>
-            <p className="font-display text-3xl leading-tight text-fg">
+            <h2 className="heading">How I write code</h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-fg">
               Clean, typed, and built to scale.
             </p>
             <p className="mt-4 leading-relaxed text-fg-mute">
@@ -157,9 +157,9 @@ export default function WebDevPage() {
 
       {/* ── Projects ──────────────────────────────────────── */}
       <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
-        <motion.div variants={fadeUp} className="mb-10 flex items-baseline justify-between">
-          <h2 className="eyebrow">Selected work</h2>
-          <span className="font-mono text-xs text-fg-faint">{projects.length} projects</span>
+        <motion.div variants={fadeUp} className="mb-10 flex items-baseline justify-between gap-4">
+          <h2 className="heading">Selected work</h2>
+          <span className="shrink-0 text-sm text-fg-mute">{projects.length} projects</span>
         </motion.div>
         <div className="focus-dim grid gap-5 sm:grid-cols-2">
           {projects.map((p, i) => (
@@ -172,7 +172,7 @@ export default function WebDevPage() {
 
       {/* ── Workflow ──────────────────────────────────────── */}
       <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
-        <motion.h2 variants={fadeUp} className="eyebrow mb-10">How I ship</motion.h2>
+        <motion.h2 variants={fadeUp} className="heading mb-10">How I ship</motion.h2>
         <div className="focus-dim grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {workflow.map((w) => (
             <motion.div key={w.n} variants={fadeUp} className="group relative flex min-h-[8.5rem] flex-col overflow-hidden border border-line p-6 transition-[transform,border-color] duration-300 hover:-translate-y-1.5 hover:border-line-strong">
@@ -182,7 +182,7 @@ export default function WebDevPage() {
                 {w.n}
               </span>
               <div className="relative">
-                <h3 className="font-mono text-sm text-fg">
+                <h3 className="font-display text-lg leading-tight text-fg">
                   <FlipText label={w.t} light="var(--accent)" />
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-fg-mute">{w.d}</p>

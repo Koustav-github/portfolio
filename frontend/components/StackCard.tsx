@@ -21,7 +21,7 @@ export default function StackCard({
     <div className="glass group flex h-full flex-col p-6" tabIndex={0} style={{ ["--c"]: color } as CSSProperties}>
       <div className="relative mb-5 flex items-center gap-2.5 text-fg">
         {Icon ? <Icon size={16} /> : <span className="h-1.5 w-1.5 rounded-full bg-fg" />}
-        <span className="font-mono text-sm">{title}</span>
+        <h3 className="font-display text-lg leading-tight">{title}</h3>
       </div>
       <div className="relative flex flex-wrap gap-1.5">
         {items.map((t) => (

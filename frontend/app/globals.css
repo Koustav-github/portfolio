@@ -68,13 +68,24 @@ body {
 }
 .font-mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 
-.eyebrow {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--fg-faint);
+/* section headings (h2) and the groups inside a section (h3) */
+.heading,
+.subheading {
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  color: var(--fg);
+  text-wrap: balance;
+}
+.heading {
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.subheading {
+  font-size: 1.625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 /* ── Selection / scrollbar ───────────────────────────────── */

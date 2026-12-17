@@ -76,50 +76,29 @@ const internship = {
   href: "https://www.mastyf.ai/",
 };
 
-const experience = [
+const openSource = [
   {
-    idx: "01",
-    repo: "mlflow/mlflow",
-    what: "ML lifecycle platform",
+    name: "MLflow",
     stars: "27.7k",
+    fix: "Fixed autologging being set up for the wrong library",
     pr: "#25135",
-    merged: "Aug 2026",
     accent: "var(--ai)",
-    title: "Fixed a late-binding closure that configured the wrong autolog flavor",
-    blurb:
-      "Deferred post-import hooks closed over the loop variable by reference, so every lazily-imported flavor configured the last one — importing LangChain during evaluation silently enabled Bedrock instead, and its tracing never started. Bound per-iteration and restored teardown hooks from the correct dict.",
-    diff: "+201 / −6",
-    tags: ["Python", "Autologging", "Tracing"],
     href: "https://github.com/mlflow/mlflow/pull/25135",
   },
   {
-    idx: "02",
-    repo: "confident-ai/deepeval",
-    what: "LLM evaluation framework",
+    name: "DeepEval",
     stars: "18.0k",
+    fix: "Fixed CSV datasets breaking when loaded back in",
     pr: "#3049",
-    merged: "Aug 2026",
     accent: "var(--chain2)",
-    title: "Aligned CSV context delimiters with the writer deepeval ships",
-    blurb:
-      "save_as(\"csv\") joined context on `|` while the loader split on `;`, so a dataset deepeval wrote and read back collapsed into one bogus chunk — no exception, and every RAG metric downstream scored against it. Fixed the default, the docs, and added the round-trip regression test.",
-    diff: "+34 / −6",
-    tags: ["Python", "Datasets", "RAG evals"],
     href: "https://github.com/confident-ai/deepeval/pull/3049",
   },
   {
-    idx: "03",
-    repo: "DLR-RM/stable-baselines3",
-    what: "RL algorithms in PyTorch",
+    name: "Stable-Baselines3",
     stars: "13.7k",
+    fix: "Fixed n_steps being ignored with custom replay buffers",
     pr: "#2275",
-    merged: "Aug 2026",
     accent: "var(--web)",
-    title: "Stopped n_steps being silently ignored with a custom replay buffer",
-    blurb:
-      "n-step validation lived inside the default-buffer branch, so passing replay_buffer_class dropped n-step returns without a word — the exact configuration the HER docs recommend. Moved the check out, made it accept subclasses, and forwarded n_steps/gamma properly.",
-    diff: "+100 / −14",
-    tags: ["Python", "RL", "Replay buffers"],
     href: "https://github.com/DLR-RM/stable-baselines3/pull/2275",
   },
 ];
@@ -141,9 +120,9 @@ export default function HomePage() {
         <WorkspaceBackdrop />
         <div className="relative z-10 mx-auto max-w-shell wrap-gutter pb-20 pt-36 sm:pt-44">
           <motion.div variants={stagger(0.09, 0.05)} initial="hidden" animate="show">
-            <motion.p variants={fadeUp} className="eyebrow mb-7 flex items-center gap-2">
-              <span className="live-dot h-1.5 w-1.5 rounded-full bg-chain2" />
-              Open to freelance work · Software Developer
+            <motion.p variants={fadeUp} className="mb-7 flex items-center gap-2.5 text-base font-medium text-fg sm:text-lg">
+              <span className="live-dot h-2 w-2 shrink-0 rounded-full bg-chain2" />
+              Software developer, open to freelance work
             </motion.p>
 
             <motion.h1
@@ -193,8 +172,8 @@ export default function HomePage() {
         <ParallaxPortrait src="/avatar.webp" opacity={0.14} align="left" />
         <Reveal as="div" className="relative z-10 mx-auto max-w-shell wrap-gutter py-24 sm:py-28">
           <motion.div variants={fadeUp} className="ml-auto max-w-xl">
-            <h2 className="eyebrow mb-6">About</h2>
-            <p className="font-display text-2xl leading-tight text-fg sm:text-3xl">
+            <h2 className="heading">About</h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-fg">
               An Undergrad who builds software. Working where
               the Web Development and AI overlap.
             </p>
@@ -215,13 +194,13 @@ export default function HomePage() {
             <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-5">
               {[
                 { n: "3", l: "Disciplines" },
-                { n: "3", l: "OSS Merged" },
+                { n: "50+", l: "OSS Merged" },
                 { n: "10+", l: "Projects" },
                 { n: "18+", l: "Tools" },
               ].map((s) => (
                 <div key={s.l}>
                   <dt className="font-display text-3xl text-fg">{s.n}</dt>
-                  <dd className="eyebrow mt-1.5">{s.l}</dd>
+                  <dd className="mt-1 text-sm text-fg-mute">{s.l}</dd>
                 </div>
               ))}
             </dl>
@@ -231,31 +210,12 @@ export default function HomePage() {
 
       {/* ── Work experience ───────────────────────────────── */}
       <Reveal id="work" className="mx-auto max-w-shell wrap-gutter py-20">
-        <motion.div variants={fadeUp} className="mb-10 flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <h2 className="eyebrow mb-6">Work Experience</h2>
-            <p className="font-display text-3xl leading-tight text-fg sm:text-4xl">
-              Shipping security for AI agents,
-              <br />
-              and patches in the tools I build on.
-            </p>
-          </div>
-          <dl className="flex flex-wrap gap-x-10 gap-y-5">
-            {[
-              { n: "107", l: "PRs at mastyf.ai" },
-              { n: "3", l: "Upstream PRs" },
-              { n: "59k+", l: "Stars combined" },
-            ].map((s) => (
-              <div key={s.l}>
-                <dt className="font-display text-3xl text-fg">{s.n}</dt>
-                <dd className="eyebrow mt-1.5">{s.l}</dd>
-              </div>
-            ))}
-          </dl>
-        </motion.div>
+        <motion.h2 variants={fadeUp} className="heading mb-10">
+          Work Experience
+        </motion.h2>
 
         {/* internship */}
-        <motion.h3 variants={fadeUp} className="eyebrow mb-4">Internship</motion.h3>
+        <motion.h3 variants={fadeUp} className="subheading mb-5">Internship</motion.h3>
         <div className="focus-peek mb-14 border-t border-line">
           <motion.div variants={fadeUp} style={{ ["--accent" as string]: internship.accent }}>
             <a
@@ -291,7 +251,7 @@ export default function HomePage() {
 
               {/* the role */}
               <div className="col-span-2 sm:col-span-1">
-                <div className="font-mono text-[11px] uppercase tracking-wider" style={{ color: internship.accent }}>
+                <div className="text-sm font-medium text-fg-mute">
                   {internship.role}
                 </div>
                 <h3 className="mt-1.5 font-display text-xl leading-snug text-fg sm:text-2xl">{internship.title}</h3>
@@ -333,57 +293,31 @@ export default function HomePage() {
         </div>
 
         {/* open source */}
-        <motion.h3 variants={fadeUp} className="eyebrow mb-4">Open Source — merged upstream</motion.h3>
-        <div className="focus-peek border-t border-line">
-          {experience.map((e) => (
-            <motion.div key={e.repo} variants={fadeUp} style={{ ["--accent" as string]: e.accent }}>
+        <motion.div variants={fadeUp} className="mb-5 flex items-baseline justify-between gap-4">
+          <h3 className="subheading">Open source</h3>
+          <span className="shrink-0 text-sm text-fg-mute">50+ PRs merged</span>
+        </motion.div>
+        <div className="focus-dim grid gap-4 md:grid-cols-3">
+          {openSource.map((o) => (
+            <motion.div key={o.name} variants={fadeUp} style={{ ["--accent" as string]: o.accent }}>
               <a
-                href={e.href}
+                href={o.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative grid grid-cols-[auto_1fr] items-start gap-x-5 gap-y-4 border-b border-line py-7 transition-colors sm:grid-cols-[5rem_minmax(0,15rem)_1fr_auto] sm:items-center sm:gap-x-8"
+                className="card group flex h-full flex-col p-6"
               >
-                <span className="pointer-events-none absolute left-0 top-0 h-full w-0.5 origin-top scale-y-0 bg-accent transition-transform duration-300 ease-out group-hover:scale-y-100" />
-
-                <span className="font-mono text-sm text-fg-faint tabular-nums transition-colors group-hover:text-accent sm:pl-2">
-                  {e.idx}
-                </span>
-
-                {/* repo identity */}
-                <div className="min-w-0">
-                  <div className="truncate font-mono text-sm text-fg">
-                    <FlipText label={e.repo} light={e.accent} />
-                  </div>
-                  <div className="mt-1.5 text-xs text-fg-faint">{e.what}</div>
-                  <div className="mt-3 flex items-center gap-3 font-mono text-[11px] text-fg-faint">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Star size={11} /> {e.stars}
-                    </span>
-                    <span
-                      className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5"
-                      style={{ color: e.accent, borderColor: "color-mix(in srgb, currentColor 34%, transparent)" }}
-                    >
-                      <GitPullRequest size={11} /> {e.pr} merged
-                    </span>
-                  </div>
+                <div className="flex items-center justify-between gap-3">
+                  <h4 className="font-display text-xl text-fg">{o.name}</h4>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs text-fg-mute">
+                    <Star size={12} aria-label="Stars" /> {o.stars}
+                  </span>
                 </div>
-
-                {/* the change */}
-                <div className="col-span-2 sm:col-span-1">
-                  <h3 className="font-display text-xl leading-snug text-fg sm:text-2xl">{e.title}</h3>
-                  <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-fg-mute">{e.blurb}</p>
-                  <div className="mt-4 flex flex-wrap items-center gap-1.5">
-                    {e.tags.map((t) => (
-                      <span key={t} className="chip">{t}</span>
-                    ))}
-                    <span className="ml-1 font-mono text-[11px] text-fg-faint tabular-nums">
-                      {e.diff} · {e.merged}
-                    </span>
-                  </div>
-                </div>
-
-                <span className="hidden h-11 w-11 place-items-center rounded-full border border-line text-fg-mute transition-all duration-300 group-hover:border-accent group-hover:text-accent sm:grid">
-                  <ArrowUpRight size={18} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <p className="mb-5 mt-3 text-sm leading-relaxed text-fg-mute">{o.fix}</p>
+                <span className="mt-auto flex items-center justify-between font-mono text-xs text-accent">
+                  <span className="inline-flex items-center gap-1.5">
+                    <GitPullRequest size={12} aria-hidden /> {o.pr} merged
+                  </span>
+                  <ArrowUpRight size={15} aria-hidden className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </span>
               </a>
             </motion.div>
@@ -393,8 +327,8 @@ export default function HomePage() {
 
 {/* ── Index (signature) ─────────────────────────────── */}
       <Reveal id="index" className="mx-auto max-w-shell wrap-gutter py-20">
-        <motion.div variants={fadeUp} className="mb-10 flex items-baseline justify-between">
-          <h2 className="eyebrow">Index — Disciplines</h2>
+        <motion.div variants={fadeUp} className="mb-10 flex items-baseline justify-between gap-4">
+          <h2 className="heading">Disciplines</h2>
         </motion.div>
 
         <div className="focus-peek border-t border-line">
@@ -434,7 +368,7 @@ export default function HomePage() {
 
       {/* ── Stack ─────────────────────────────────────────── */}
       <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
-        <motion.h2 variants={fadeUp} className="eyebrow mb-10">Stack</motion.h2>
+        <motion.h2 variants={fadeUp} className="heading mb-10">Stack</motion.h2>
         <div className="focus-dim grid grid-cols-1 gap-4 md:grid-cols-3">
           {stackGroups.map((g) => (
             <motion.div key={g.label} variants={fadeUp}>
@@ -449,8 +383,8 @@ export default function HomePage() {
         <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-start">
           <div>
             <motion.div variants={fadeUp}>
-              <h2 className="eyebrow mb-6">Freelance &amp; contact</h2>
-              <p className="font-display text-3xl leading-tight text-fg sm:text-5xl">
+              <h2 className="heading">Freelance &amp; contact</h2>
+              <p className="mt-4 max-w-xl text-lg leading-relaxed text-fg">
                 Have something to build?
               </p>
               <p className="mt-5 max-w-md leading-relaxed text-fg-mute">
@@ -474,7 +408,7 @@ export default function HomePage() {
                   >
                     <Icon size={18} className="text-fg-faint transition-colors group-hover:text-fg" />
                     <div className="min-w-0 flex-1">
-                      <div className="eyebrow mb-0.5">{c.label}</div>
+                      <div className="mb-0.5 text-sm text-fg">{c.label}</div>
                       <div className="font-mono text-sm text-fg-mute">
                         <FlipText label={c.value} light="var(--fg)" />
                       </div>
