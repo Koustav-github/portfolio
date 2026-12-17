@@ -76,10 +76,16 @@ body {
   text-wrap: balance;
 }
 .heading {
+  width: fit-content; /* so the gradient spans the words, not the column */
+  padding-bottom: 0.12em; /* keeps descenders inside the clipped background */
   font-size: clamp(2.25rem, 5vw, 3.5rem);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.05;
+  color: transparent;
+  background: linear-gradient(100deg, #ffffff 15%, #f4d58a 60%, #d6a84a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
 }
 .subheading {
   font-size: 1.625rem;
