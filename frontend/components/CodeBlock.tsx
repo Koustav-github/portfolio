@@ -1,40 +1,50 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 
 type Lang = "ts" | "sol" | "py";
 
-const escapeHtml = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const STRING = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`/.source;
+const NUMBER = /\b\d+(?:\.\d+)?(?:e-?\d+)?\b/.source;
+const words = (list: string) => `\\b(?:${list})\\b`;
 
-/** Lightweight, dependency-free line highlighter. Order matters. */
-function highlight(line: string, lang: Lang): string {
-  let h = escapeHtml(line);
-  const wrap = (cls: string) => `<span class="${cls}">$1</span>`;
+/** One pattern per language; each named group is a `.syntax-*` class. */
+const PATTERNS: Record<Lang, RegExp> = {
+  ts: new RegExp(
+    `(?<comment>//.*)|(?<string>${STRING})` +
+      `|(?<keyword>${words("import|export|async|await|const|let|from|return|new|function|type|interface")})` +
+      `|(?<type>${words("FormData|Date|string|boolean|number|Promise")})|(?<number>${NUMBER})`,
+    "g"
+  ),
+  sol: new RegExp(
+    `(?<comment>//.*)|(?<string>${STRING})` +
+      `|(?<keyword>${words("pragma|solidity|import|contract|function|mapping|event|constructor|emit|require|returns|return|external|public|view|internal|uint256|address|bool|string|bytes32|memory|storage|immutable|indexed|msg|block")})` +
+      `|(?<type>${words("IERC20|ReentrancyGuard|Ownable|SimpleStaking")})|(?<number>${NUMBER})`,
+    "g"
+  ),
+  py: new RegExp(
+    `(?<comment>#.*)|(?<string>${STRING})|(?<function>@\\w+)` +
+      `|(?<keyword>${words("from|import|def|class|return|if|else|elif|for|in|and|or|not|with|as|lambda")})` +
+      `|(?<type>${words("ChatOpenAI|StateGraph|ToolNode|TypedDict|Annotated|AgentState|END|str")})|(?<number>${NUMBER})`,
+    "g"
+  ),
+};
 
-  if (lang === "ts") {
-    h = h
-      .replace(/(\/\/.*)/g, wrap("syntax-comment"))
-      .replace(/(&quot;(?:[^&]|&(?!quot;))*?&quot;|&#39;[^&]*?&#39;|`[^`]*`)/g, wrap("syntax-string"))
-      .replace(/\b(import|export|async|await|const|let|from|return|new|function|type|interface)\b/g, wrap("syntax-keyword"))
-      .replace(/\b(FormData|Date|string|boolean|number|Promise)\b/g, wrap("syntax-type"));
-  } else if (lang === "sol") {
-    h = h
-      .replace(/(\/\/.*|\/\/\/.*)/g, wrap("syntax-comment"))
-      .replace(/(&quot;(?:[^&]|&(?!quot;))*?&quot;)/g, wrap("syntax-string"))
-      .replace(/\b(pragma|solidity|import|contract|function|mapping|event|constructor|emit|require|returns|return|external|public|view|internal|uint256|address|bool|string|bytes32|memory|storage|immutable|indexed|msg|block)\b/g, wrap("syntax-keyword"))
-      .replace(/\b(\d+e?\d*)\b/g, wrap("syntax-number"))
-      .replace(/\b(IERC20|ReentrancyGuard|Ownable|SimpleStaking)\b/g, wrap("syntax-type"));
-  } else {
-    h = h
-      .replace(/(#.*)/g, wrap("syntax-comment"))
-      .replace(/(&quot;(?:[^&]|&(?!quot;))*?&quot;|&#39;[^&]*?&#39;)/g, wrap("syntax-string"))
-      .replace(/@(\w+)/g, '<span class="syntax-function">@$1</span>')
-      .replace(/\b(from|import|def|class|return|if|else|elif|for|in|and|or|not|with|as|lambda)\b/g, wrap("syntax-keyword"))
-      .replace(/\b(\d+)\b/g, wrap("syntax-number"))
-      .replace(/\b(ChatOpenAI|StateGraph|ToolNode|TypedDict|Annotated|AgentState|END|str)\b/g, wrap("syntax-type"));
+/**
+ * Lightweight, dependency-free line highlighter. Reads the line once, left to
+ * right, so a keyword inside a string or comment is never coloured twice.
+ */
+function highlight(line: string, lang: Lang): ReactNode[] {
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const m of Array.from(line.matchAll(PATTERNS[lang]))) {
+    const kind = Object.entries(m.groups ?? {}).find(([, text]) => text !== undefined)?.[0];
+    const at = m.index ?? 0;
+    out.push(line.slice(last, at), <span key={at} className={`syntax-${kind}`}>{m[0]}</span>);
+    last = at + m[0].length;
   }
-  return h;
+  out.push(line.slice(last));
+  return out;
 }
 
 export default function CodeBlock({
@@ -74,10 +84,7 @@ export default function CodeBlock({
                 <span className="mr-4 w-7 shrink-0 select-none text-right text-fg-faint/70 tabular-nums">
                   {i + 1}
                 </span>
-                <span
-                  className="text-fg-mute"
-                  dangerouslySetInnerHTML={{ __html: highlight(line, lang) || "&nbsp;" }}
-                />
+                <span className="text-fg-mute">{line ? highlight(line, lang) : "\u00a0"}</span>
               </div>
             ))}
           </code>
