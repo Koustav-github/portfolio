@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     "Next.js",
     "Jadavpur University",
   ],
-  icons: "/avatar.webp",
+  icons: "/avatar-face.webp",
   authors: [{ name: "Koustav Manna" }],
   openGraph: {
     title: "Koustav Manna",

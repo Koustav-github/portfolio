@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 
 const WORDS = ["webdev", "mlops", "ai/ml"];
@@ -78,9 +79,9 @@ export default function Loader() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="grid h-12 w-12 place-items-center rounded-[5px] border border-line-strong font-mono text-base font-semibold text-fg"
+              className="h-12 w-12 overflow-hidden rounded-[5px] border border-line-strong"
             >
-              KM
+              <Image src="/avatar-face.webp" alt="" width={48} height={48} priority className="h-full w-full" />
             </motion.div>
 
             <div className="mt-6 overflow-hidden">

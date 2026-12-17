@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -35,9 +36,14 @@ export default function Navbar() {
           )}
         >
           <Link href="/" className="group flex items-center gap-2.5" aria-label="Home">
-            <span className="grid h-7 w-7 place-items-center rounded-[5px] border border-line-strong font-mono text-[11px] font-semibold tracking-tight text-fg transition-colors group-hover:border-fg">
-              KM
-            </span>
+            <Image
+              src="/avatar-face.webp"
+              alt=""
+              width={28}
+              height={28}
+              priority
+              className="h-7 w-7 rounded-[5px] border border-line-strong transition-colors group-hover:border-fg"
+            />
             <span className="font-mono text-[13px] text-fg-mute transition-colors group-hover:text-fg">
               Koustav<span className="text-fg-faint"> Manna</span>
             </span>
