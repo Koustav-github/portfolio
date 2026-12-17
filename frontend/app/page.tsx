@@ -120,10 +120,6 @@ export default function HomePage() {
         <WorkspaceBackdrop />
         <div className="relative z-10 mx-auto max-w-shell wrap-gutter pb-20 pt-36 sm:pt-44">
           <motion.div variants={stagger(0.09, 0.05)} initial="hidden" animate="show">
-            <motion.p variants={fadeUp} className="mb-7 text-base font-medium text-fg sm:text-lg">
-              Software developer, open to freelance work
-            </motion.p>
-
             <motion.h1
               variants={fadeUp}
               className="gilded text-[clamp(4rem,11vw,8.5rem)] !leading-[0.98]"
