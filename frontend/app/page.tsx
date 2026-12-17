@@ -8,6 +8,7 @@ import FlipText from "@/components/FlipText";
 import StackCard from "@/components/StackCard";
 import ParallaxPortrait from "@/components/ParallaxPortrait";
 import WorkspaceBackdrop from "@/components/WorkspaceBackdrop";
+import EnquiryForm from "@/components/EnquiryForm";
 
 function XIcon({ size = 15 }: { size?: number }) {
   return (
@@ -148,7 +149,7 @@ export default function HomePage() {
           <motion.div variants={stagger(0.09, 0.05)} initial="hidden" animate="show">
             <motion.p variants={fadeUp} className="eyebrow mb-7 flex items-center gap-2">
               <span className="live-dot h-1.5 w-1.5 rounded-full bg-chain2" />
-              Open to work · Software Developer
+              Open to freelance work · Software Developer
             </motion.p>
 
             <motion.h1
@@ -185,7 +186,7 @@ export default function HomePage() {
                 <ArrowRight size={15} />
               </a>
               <a href="#contact" className="btn btn-ghost">
-                <FlipText label="Get in touch" light="var(--fg)" />
+                <FlipText label="Start a project" light="var(--fg)" />
               </a>
             </motion.div>
 
@@ -464,39 +465,48 @@ export default function HomePage() {
 
       {/* ── Contact ───────────────────────────────────────── */}
       <Reveal id="contact" className="mx-auto max-w-shell wrap-gutter py-20">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-end">
-          <motion.div variants={fadeUp}>
-            <h2 className="eyebrow mb-6">Contact</h2>
-            <p className="font-display text-3xl leading-tight text-fg sm:text-5xl">
-              Have something to build?
-            </p>
-            <p className="mt-5 max-w-md leading-relaxed text-fg-mute">
-              I&apos;m open to internships, freelance work, and collaborations across Fullstack Web Development, Agentic AI development, System Design Architect. The fastest way to reach me is email.
-            </p>
-          </motion.div>
+        <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-start">
+          <div>
+            <motion.div variants={fadeUp}>
+              <h2 className="eyebrow mb-6">Freelance &amp; contact</h2>
+              <p className="font-display text-3xl leading-tight text-fg sm:text-5xl">
+                Have something to build?
+              </p>
+              <p className="mt-5 max-w-md leading-relaxed text-fg-mute">
+                I&apos;m open to freelance work in full-stack web development, AI / ML, and
+                system design and MLOps. Fill in the form with a few details about your
+                project and it comes straight to my inbox. I&apos;m also open to internships
+                and collaborations.
+              </p>
+            </motion.div>
 
-          <motion.div variants={fadeUp} className="focus-peek border-t border-line">
-            {contacts.map((c) => {
-              const Icon = c.icon;
-              return (
-                <a
-                  key={c.label}
-                  href={c.href}
-                  target={c.href.startsWith("mailto") ? undefined : "_blank"}
-                  rel="noopener noreferrer"
-                  className="group flex items-center gap-4 border-b border-line py-5 transition-colors hover:bg-surface"
-                >
-                  <Icon size={18} className="text-fg-faint transition-colors group-hover:text-fg" />
-                  <div className="min-w-0 flex-1">
-                    <div className="eyebrow mb-0.5">{c.label}</div>
-                    <div className="font-mono text-sm text-fg-mute">
-                      <FlipText label={c.value} light="var(--fg)" />
+            <motion.div variants={fadeUp} className="focus-peek mt-10 border-t border-line">
+              {contacts.map((c) => {
+                const Icon = c.icon;
+                return (
+                  <a
+                    key={c.label}
+                    href={c.href}
+                    target={c.href.startsWith("mailto") ? undefined : "_blank"}
+                    rel="noopener noreferrer"
+                    className="group flex items-center gap-4 border-b border-line py-5 transition-colors hover:bg-surface"
+                  >
+                    <Icon size={18} className="text-fg-faint transition-colors group-hover:text-fg" />
+                    <div className="min-w-0 flex-1">
+                      <div className="eyebrow mb-0.5">{c.label}</div>
+                      <div className="font-mono text-sm text-fg-mute">
+                        <FlipText label={c.value} light="var(--fg)" />
+                      </div>
                     </div>
-                  </div>
-                  <ArrowUpRight size={16} className="text-fg-faint transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-fg" />
-                </a>
-              );
-            })}
+                    <ArrowUpRight size={16} className="text-fg-faint transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-fg" />
+                  </a>
+                );
+              })}
+            </motion.div>
+          </div>
+
+          <motion.div variants={fadeUp} className="relative">
+            <EnquiryForm />
           </motion.div>
         </div>
       </Reveal>
