@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,800&family=Herr+Von+Muellerhoff&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,800&family=Herr+Von+Muellerhoff&family=Shadows+Into+Light+Two&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -59,7 +59,9 @@ html.lenis, html.lenis body { height: auto; }
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: 'Geist', system-ui, sans-serif;
+  /* the write-up is hand-printed; headings, cards, labels and code set their own fonts */
+  font-family: 'Shadows Into Light Two', 'Geist', system-ui, sans-serif;
+  font-size-adjust: 0.57; /* its letters are small and narrow: scale them up to read like the old text */
   font-weight: 400;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -421,4 +423,13 @@ button:hover .flip__inner,
   .text-balance { text-wrap: balance; }
   .text-pretty  { text-wrap: pretty; }
   .wrap-gutter  { padding-left: var(--gutter); padding-right: var(--gutter); }
+}
+
+/* text that keeps its own font at its own size */
+.font-mono, .font-display, .heading, .subheading, .gilded, .signature,
+pre, code, kbd, svg { font-size-adjust: none; }
+/* form fields stay plain so typing reads clearly */
+input, textarea, select {
+  font-family: 'Geist', system-ui, sans-serif;
+  font-size-adjust: none;
 }
