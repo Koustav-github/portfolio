@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,800&family=Herr+Von+Muellerhoff&family=Shadows+Into+Light+Two&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,800&family=Herr+Von+Muellerhoff&family=Arapey:ital@0;1&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -59,9 +59,9 @@ html.lenis, html.lenis body { height: auto; }
 body {
   background: var(--bg);
   color: var(--fg);
-  /* the write-up is hand-printed; headings, cards, labels and code set their own fonts */
-  font-family: 'Shadows Into Light Two', 'Geist', system-ui, sans-serif;
-  font-size-adjust: 0.57; /* its letters are small and narrow: scale them up to read like the old text */
+  /* the write-up is in Arapey; headings, cards, labels and code set their own fonts */
+  font-family: 'Arapey', Georgia, serif;
+  font-size-adjust: 0.52; /* Arapey's lowercase is small: scale it to a normal x-height */
   font-weight: 400;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
