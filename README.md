@@ -1,66 +1,31 @@
-# Koustav Manna — Portfolio
+# Koustav Manna, portfolio
 
-Personal portfolio website for **Koustav Manna**, Mechanical Engineering student at Jadavpur University and developer specializing in Blockchain, Full Stack Web Development, and Agentic AI.
-
-## Stack
-
-| Layer            | Technology                                                  |
-|------------------|-------------------------------------------------------------|
-| Frontend         | Next.js 14 (App Router) · TypeScript · Tailwind CSS         |
-| Animations       | Framer Motion                                               |
-| Theming          | next-themes (dark / light)                                  |
-| Icons            | lucide-react                                                |
-| Backend          | Python · FastAPI · uvicorn                                  |
-| Package managers | `bun` (frontend) · `uv` (backend)                           |
-
-## Project Structure
-
-```
-potfolio/
-├── frontend/                   # Next.js app
-│   ├── app/
-│   │   ├── layout.tsx          # Root layout + ThemeProvider + Navbar
-│   │   ├── page.tsx            # Home — hero, about, skills, domains, contact
-│   │   ├── webdev/page.tsx     # Web Development domain page
-│   │   ├── blockchain/page.tsx # Blockchain / Web3 domain page
-│   │   └── agentic-ai/page.tsx # Agentic AI & RAG domain page
-│   ├── components/
-│   │   ├── Navbar.tsx          # Sticky glassmorphism navbar
-│   │   ├── ThemeToggle.tsx     # Dark / light mode toggle
-│   │   ├── TypewriterText.tsx  # Cycling typewriter animation
-│   │   ├── GridBackground.tsx  # Animated dot / grid / matrix backgrounds
-│   │   ├── TerminalCard.tsx    # macOS-style terminal window component
-│   │   ├── ProjectCard.tsx     # Animated project card
-│   │   └── SkillBadge.tsx      # Colour-coded skill pill
-│   ├── tailwind.config.ts
-│   ├── next.config.js
-│   └── package.json
-│
-└── backend/                    # FastAPI app
-    ├── main.py                 # API routes
-    ├── pyproject.toml          # uv project config
-    └── .env.example            # Environment variable template
-```
+Source for [koustav-manna.dev](https://koustav-manna.dev), my personal site. It covers my work in
+full-stack web development, AI/ML, and system design and MLOps, my internship at mastyf.ai, and my
+open-source contributions.
 
 ## Pages
 
-| Route            | Description                                                             |
-|------------------|-------------------------------------------------------------------------|
-| `/`              | Hero with typewriter roles, about, skills grid, domain cards, contact   |
-| `/webdev`        | Web Development — stack breakdown, code showcase, projects, workflow    |
-| `/blockchain`    | Blockchain / Web3 — Solidity code, audit checklist, DeFi specializations|
-| `/agentic-ai`    | Agentic AI & RAG — pipeline diagram, LangGraph code, agent patterns     |
+| Route     | What's on it                                                                                          |
+|-----------|-------------------------------------------------------------------------------------------------------|
+| `/`       | Signed intro, about, work experience (internship and open source), disciplines, stack, contact form  |
+| `/webdev` | Web stack, a Next.js server action sample, web projects                                               |
+| `/ai-ml`  | The ML pipeline, toolkit, a PyTorch training sample, ML projects including Protocol X and Verity      |
+| `/others` | System design, low-latency trading and MLOps, the six MLOps stages, a Redis caching sample, projects  |
 
-## Getting Started
+## Stack
 
-### Prerequisites
+- Next.js 14 (App Router), React 18, TypeScript
+- Tailwind CSS, with the design tokens and type styles in `frontend/app/globals.css`
+- Framer Motion for the intro and hero animations, Lenis for smooth scrolling
+- Resend to email contact form enquiries
+- lucide-react icons, Vercel Analytics
+- Fonts from Google Fonts: Arapey for text, Playfair Display for section headings, Herr Von
+  Muellerhoff for the signature, IBM Plex Mono for code
 
-- [Bun](https://bun.sh) `>= 1.0`
-- [uv](https://docs.astral.sh/uv/) `>= 0.4`
-- Python `>= 3.11`
-- Node.js `>= 18` (required by Next.js internals, managed by Bun)
+## Run it locally
 
-### Frontend
+You need [Bun](https://bun.sh) (npm works too).
 
 ```bash
 cd frontend
@@ -68,61 +33,79 @@ bun install
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+The site runs at [http://localhost:3000](http://localhost:3000). For a production build, run
+`bun run build` and then `bun start`.
 
-Build for production:
+### Contact form
 
-```bash
-bun run build
-bun start
+The form posts to `frontend/app/api/contact/route.ts`, which emails the enquiry through
+[Resend](https://resend.com). Copy `frontend/.env.example` to `frontend/.env.local` and fill it in:
+
+| Variable             | Needed   | What it does                                                                                       |
+|----------------------|----------|----------------------------------------------------------------------------------------------------|
+| `RESEND_API_KEY`     | Yes      | Without it the form replies "The form isn't available right now."                                  |
+| `CONTACT_TO_EMAIL`   | No       | Inbox that receives enquiries. Defaults to koustav.2005.manna@gmail.com                            |
+| `CONTACT_FROM_EMAIL` | No       | Sender address. Needs a domain verified in Resend; until then, mail only reaches the Resend account's own address |
+
+On Vercel, add the same variables under Settings > Environment Variables.
+
+`NEXT_PUBLIC_SITE_URL` is optional and sets the base URL in `sitemap.xml`. It defaults to
+`https://koustav-manna.dev`.
+
+## Layout
+
+```
+frontend/
+├── app/
+│   ├── page.tsx              home
+│   ├── webdev/ ai-ml/ others/
+│   ├── api/contact/route.ts  emails enquiries through Resend
+│   ├── globals.css           colours, type and component styles
+│   ├── layout.tsx            metadata, navbar, footer, loader
+│   └── sitemap.ts robots.ts
+├── components/
+│   ├── Signature.tsx         the handwritten name and page titles
+│   ├── signature-strokes.ts  generated pen strokes (see below)
+│   ├── Loader.tsx            the intro screen
+│   ├── EnquiryForm.tsx
+│   └── ...
+├── lib/enquiry.ts            form fields and limits shared by the form and the API route
+└── scripts/signature_strokes.py
+backend/                      optional FastAPI app (see below)
 ```
 
-### Backend
+## The signature
+
+The name and the page titles are written out stroke by stroke, as if by a pen. A font stores
+letter outlines, not the path a pen takes, so `frontend/scripts/signature_strokes.py` traces the
+centre line of each glyph, orders the strokes the way a hand would move, and writes
+`frontend/components/signature-strokes.ts`.
+
+To add a new title, add its text to `LINES` in the script and run it again:
+
+```bash
+pip install fonttools uharfbuzz scikit-image opencv-python numpy
+python frontend/scripts/signature_strokes.py path/to/HerrVonMuellerhoff-Regular.ttf
+```
+
+The font is on [Google Fonts' GitHub](https://github.com/google/fonts/tree/main/ofl/herrvonmuellerhoff).
+A title that isn't in the generated file still shows; it's revealed left to right instead of
+being written.
+
+## Backend
+
+`backend/` holds a small FastAPI app with `/`, `/health`, `/contact` and `/projects`. The site
+doesn't call it, and its data is out of date: it still describes the earlier blockchain focus.
+To run it you need [uv](https://docs.astral.sh/uv/) and Python 3.11 or later:
 
 ```bash
 cd backend
-cp .env.example .env   # fill in your values
+cp .env.example .env
 uv sync
 uv run python main.py
 ```
 
-API runs at [http://localhost:8000](http://localhost:8000).
-Interactive docs at [http://localhost:8000/docs](http://localhost:8000/docs).
-
-## Backend API
-
-| Method | Endpoint   | Description                        |
-|--------|------------|------------------------------------|
-| GET    | `/`        | Portfolio owner info + skills      |
-| GET    | `/health`  | Health check                       |
-| GET    | `/contact` | Contact links (email, LinkedIn, X) |
-| GET    | `/projects`| Projects grouped by domain         |
-
-## Environment Variables
-
-Copy `backend/.env.example` to `backend/.env` and update:
-
-```env
-ENVIRONMENT=development
-HOST=0.0.0.0
-PORT=8000
-ALLOWED_ORIGINS=http://localhost:3000
-
-CONTACT_EMAIL=your@email.com
-CONTACT_LINKEDIN=https://linkedin.com/in/yourhandle
-CONTACT_TWITTER=https://x.com/yourhandle
-CONTACT_GITHUB=https://github.com/yourhandle
-```
-
-## Features
-
-- **Dark / Light mode** — defaults to dark, toggle in navbar
-- **Scroll animations** — every section fades and slides in via Framer Motion
-- **Glassmorphism navbar** — frosted glass on scroll, outline-only active link
-- **Domain pages** — dedicated pages for Web Dev, Blockchain, and Agentic AI
-- **Terminal cards** — macOS-style code windows with syntax highlighting
-- **Animated hero visuals** — domain-specific floating mockups per page
-- **Responsive** — mobile-first layout with animated hamburger nav
+The API runs at [http://localhost:8000](http://localhost:8000), with docs at `/docs`.
 
 ## License
 
