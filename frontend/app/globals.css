@@ -101,7 +101,7 @@ body {
   margin-left: -0.1em;
   padding: 0.08em 0.35em 0.12em 0.1em; /* room for the flourishes */
   font-family: 'Herr Von Muellerhoff', cursive;
-  white-space: nowrap;
+  white-space: pre; /* one line unless the text has a line break */
   font-weight: 400;
   line-height: 1.05;
   color: transparent;

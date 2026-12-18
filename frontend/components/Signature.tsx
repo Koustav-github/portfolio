@@ -1,17 +1,26 @@
 import { useId } from "react";
 
 /**
- * "K. Manna" as a gold autograph with a hand-drawn underline that draws in.
- * The visible lettering is decorative; screen readers and search engines get
- * the full name. Size it with a font-size class.
+ * Text as a gold autograph with a hand-drawn underline that draws in.
+ * `label` is what screen readers and search engines get when the visible
+ * text is a short form (the name defaults to "K. Manna" / "Koustav Manna").
+ * Size it with a font-size class. A "\n" in the text starts a new line.
  */
-export default function Signature({ className = "" }: { className?: string }) {
+export default function Signature({
+  text = "K. Manna",
+  label = text === "K. Manna" ? "Koustav Manna" : undefined,
+  className = "",
+}: {
+  text?: string;
+  label?: string;
+  className?: string;
+}) {
   const gold = useId();
   return (
     <span className={`relative inline-block ${className}`}>
-      <span className="sr-only">Koustav Manna</span>
-      <span aria-hidden className="signature">
-        K. Manna
+      {label && <span className="sr-only">{label}</span>}
+      <span aria-hidden={label ? true : undefined} className="signature">
+        {text}
       </span>
       <svg aria-hidden viewBox="0 0 600 40" className="signature-stroke">
         <defs>

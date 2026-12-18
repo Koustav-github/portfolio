@@ -11,6 +11,7 @@ import ProjectCard from "@/components/ProjectCard";
 import ParallaxPortrait from "@/components/ParallaxPortrait";
 import StackCard from "@/components/StackCard";
 import FlipText from "@/components/FlipText";
+import Signature from "@/components/Signature";
 
 const accentVars = {
   ["--accent" as string]: "#d6a84a",
@@ -135,10 +136,10 @@ export default function OthersPage() {
 
             <div className="mt-10 grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
               <div>
-                <motion.p variants={fadeUp} className="subheading mb-5">
-                  Others
+                <motion.p variants={fadeUp} className="mb-4">
+                  <Signature text="Others" className="text-[clamp(3.5rem,9vw,5rem)]" />
                 </motion.p>
-                <motion.h1 variants={fadeUp} className="font-display text-[clamp(2.6rem,8vw,5.5rem)] text-fg">
+                <motion.h1 variants={fadeUp} className="gilded text-[clamp(2.25rem,5vw,3.5rem)]">
                   Systems, markets
                   <br />
                   &amp; pipelines.
