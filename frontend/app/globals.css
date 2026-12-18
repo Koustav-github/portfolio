@@ -137,15 +137,33 @@ body {
   display: block;
   width: fit-content;
   margin-left: -0.1em;
-  padding: 0.08em 0.35em 0.12em 0.1em; /* room for the flourishes */
   font-family: 'Herr Von Muellerhoff', cursive;
-  white-space: pre; /* one line unless the text has a line break */
+  white-space: pre;
   font-weight: 400;
   line-height: 1.05;
+}
+/* each line is written by a mask with a soft leading edge sweeping left to
+   right; duration and delay are set per line in Signature.tsx */
+.signature-line {
+  display: block;
+  width: fit-content;
+  padding: 0.08em 0.35em 0.12em 0.1em; /* room for the flourishes */
   color: transparent;
   background: var(--metal);
   -webkit-background-clip: text;
   background-clip: text;
+  -webkit-mask-image: linear-gradient(90deg, #000 46.5%, transparent 53.5%);
+  mask-image: linear-gradient(90deg, #000 46.5%, transparent 53.5%);
+  -webkit-mask-size: 215% 100%;
+  mask-size: 215% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: write 1.2s cubic-bezier(0.4, 0.1, 0.6, 0.95) both;
+}
+.signature-line + .signature-line { margin-top: -0.2em; } /* undo the stacked padding */
+@keyframes write {
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  to   { -webkit-mask-position: 0 0;    mask-position: 0 0; }
 }
 .signature-stroke {
   position: absolute;
@@ -153,7 +171,7 @@ body {
   bottom: 6%;
   width: 95%;
   height: auto;
-  animation: sign 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.5s both;
+  animation: sign 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 @keyframes sign {
   from { clip-path: inset(0 100% 0 0); }
@@ -354,6 +372,8 @@ button:hover .flip__inner,
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+  /* show the signature already written */
+  .signature-line, .signature-stroke { animation: none !important; }
 }
 
 /* ── Code syntax (muted, paper-on-ink editor) ────────────── */

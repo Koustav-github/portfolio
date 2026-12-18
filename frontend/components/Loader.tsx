@@ -50,6 +50,7 @@ export default function Loader() {
     }
 
     document.body.style.overflow = "hidden";
+    document.documentElement.setAttribute("data-intro", ""); // holds the page's signature back
 
     if (prefersReduced) {
       setOn(true);
@@ -60,10 +61,10 @@ export default function Loader() {
       };
     }
 
-    // flip the switch on after the intro settles, then leave the toggle
-    // fully visible for a beat before lifting the curtain.
-    const flip = window.setTimeout(() => setOn(true), 550);
-    const close = window.setTimeout(finish, 1700);
+    // let the signature write itself, flip the switch on, then leave the
+    // toggle fully visible for a beat before lifting the curtain.
+    const flip = window.setTimeout(() => setOn(true), 1900);
+    const close = window.setTimeout(finish, 2500);
     return () => {
       window.clearTimeout(flip);
       window.clearTimeout(close);
@@ -72,10 +73,17 @@ export default function Loader() {
   }, [finish]);
 
   return (
-    <AnimatePresence>
+    // once the curtain is fully up, the page's signature writes itself again, now in view
+    <AnimatePresence
+      onExitComplete={() => {
+        document.documentElement.removeAttribute("data-intro");
+        window.dispatchEvent(new Event("km:intro-done"));
+      }}
+    >
       {!done && (
         <motion.div
           key="loader"
+          data-intro-curtain
           className={`${metal} fixed inset-0 z-[100] flex flex-col items-center justify-center bg-bg`}
           initial={{ opacity: 1 }}
           exit={reduced ? { opacity: 0 } : { y: "-100%" }}
