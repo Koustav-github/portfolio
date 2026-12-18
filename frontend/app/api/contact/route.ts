@@ -1,18 +1,7 @@
 import { NextResponse } from "next/server";
+import { emailOwner } from "@/lib/email";
 import { ENQUIRY_FIELDS, ENQUIRY_LIMITS as MAX } from "@/lib/enquiry";
 import { rateLimiter } from "@/lib/rate-limit";
-import { EMAIL as SITE_EMAIL } from "@/lib/site";
-
-/**
- * Emails a project enquiry through Resend.
- *
- * RESEND_API_KEY      required
- * CONTACT_TO_EMAIL    inbox that receives enquiries (defaults to the public address)
- * CONTACT_FROM_EMAIL  sender; Resend's test sender only delivers to the
- *                     Resend account's own address until a domain is verified
- */
-const TO = process.env.CONTACT_TO_EMAIL || SITE_EMAIL;
-const FROM = process.env.CONTACT_FROM_EMAIL || "Portfolio <onboarding@resend.dev>";
 
 const EMAIL = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
 
@@ -20,6 +9,7 @@ const tooMany = rateLimiter();
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
+/** Emails a project enquiry to the site's owner (see lib/email.ts). */
 export async function POST(req: Request) {
   let body: Record<string, unknown>;
   try {
@@ -53,30 +43,12 @@ export async function POST(req: Request) {
 
   if (tooMany(req)) return fail("Too many messages in a short time. Please try again later.", 429);
 
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: FROM,
-        to: [TO],
-        reply_to: email,
-        subject: `Portfolio message: ${field} (${name})`,
-        text: `Name: ${name}\nEmail: ${email}\nAbout: ${field}\n\n${message}\n`,
-      }),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!res.ok) {
-      console.error("contact: Resend returned", res.status, await res.text());
-      return fail("Your message couldn't be sent.", 502);
-    }
-  } catch (err) {
-    console.error("contact: Resend request failed", err);
-    return fail("Your message couldn't be sent.", 502);
-  }
+  const sent = await emailOwner("contact", {
+    reply_to: email,
+    subject: `Portfolio message: ${field} (${name})`,
+    text: `Name: ${name}\nEmail: ${email}\nAbout: ${field}\n\n${message}\n`,
+  });
+  if (!sent) return fail("Your message couldn't be sent.", 502);
 
   return NextResponse.json({ ok: true });
 }
