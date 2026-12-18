@@ -14,6 +14,8 @@ import { rateLimiter } from "@/lib/rate-limit";
  */
 const tooMany = rateLimiter();
 
+const LONGEST_SIDE = 800; // px, of the drawing however far apart its points are
+
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
 export async function POST(req: Request) {
@@ -69,7 +71,11 @@ async function tellOwner(name: string, svg: string) {
   try {
     // mail apps don't show SVGs, so the signature goes along as a PNG
     const { default: sharp } = await import("sharp");
-    const png = await sharp(Buffer.from(svg), { density: 144 }).flatten({ background: "#0a0a0b" }).png().toBuffer();
+    const png = await sharp(Buffer.from(svg), { limitInputPixels: LONGEST_SIDE ** 2 })
+      .flatten({ background: "#0a0a0b" })
+      .timeout({ seconds: 3 })
+      .png()
+      .toBuffer();
     attachments = [{ filename: "signature.png", content: png.toString("base64") }];
   } catch (err) {
     console.error("sign: the picture couldn't be made", err);
@@ -105,9 +111,11 @@ function draw(strokes: unknown): string | null {
     }
     if (s.length === 2) d += "h0"; // a dot
   }
-  const box = `${l - 20} ${t - 20} ${r - l + 40} ${b - t + 40}`;
+  const [w, h] = [r - l + 40, b - t + 40];
+  const scale = LONGEST_SIDE / Math.max(w, h);
+  const size = `width="${Math.ceil(w * scale)}" height="${Math.ceil(h * scale)}"`;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" style="background:#0a0a0b">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" ${size} viewBox="${l - 20} ${t - 20} ${w} ${h}" style="background:#0a0a0b">` +
     `<path d="${d}" fill="none" stroke="#d5dae1" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
   );
 }

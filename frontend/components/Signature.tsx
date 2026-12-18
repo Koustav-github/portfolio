@@ -125,7 +125,7 @@ export default function Signature({
   );
 }
 
-export const FLOURISH = "M2 30 C 150 14, 380 4, 598 6 C 400 9, 170 20, 6 34 Q 0 33, 2 30 Z";
+const FLOURISH = "M2 30 C 150 14, 380 4, 598 6 C 400 9, 170 20, 6 34 Q 0 33, 2 30 Z";
 
 /** The pen stroke under a signature, 600 by 40. */
 export function Flourish({ className, style }: { className: string; style?: React.CSSProperties }) {

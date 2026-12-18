@@ -2,16 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import Signature, { Flourish, FLOURISH } from "./Signature";
-import { PEN_LINES } from "./signature-strokes";
+import Signature, { Flourish } from "./Signature";
 import { GUEST_LIMITS } from "@/lib/guest";
 
 /**
  * Easter egg. Tap any signature on the site three times (or type "sign") and
  * the visitor gets the pen: a dark sheet with the name written on it and room
  * to sign next to it in the same metallic ink. Their autograph gets an
- * underline and a word back, and can be saved as a picture. It stays in the
- * browser unless they write their name and send it (app/api/sign).
+ * underline and a word back. It stays in the browser unless they write their
+ * name and send it (app/api/sign).
  */
 
 const TAPS = 3;
@@ -286,72 +285,6 @@ function Sheet({ vars, keepsNames, onClose }: { vars: Vars; keepsNames: boolean;
     ctx.restore();
   };
 
-  const save = () => {
-    const s = slot.current!.getBoundingClientRect();
-    const name = sheet.current!.querySelector(".signature-pen")!.getBoundingClientRect();
-    const under = sheet.current!.querySelector(".signature-stroke")!.getBoundingClientRect();
-    const b = bounds(strokes.current);
-    const pad = 56;
-    const left = Math.min(name.left, s.left + b.l) - pad;
-    const top = Math.min(name.top, s.top + b.t) - pad;
-    const width = Math.max(name.right, under.right, s.left + b.r) + pad - left;
-    const height = Math.max(name.bottom, under.bottom, s.top + b.b + b.drop) + pad + 28 - top;
-
-    const out = document.createElement("canvas");
-    out.width = width * 2;
-    out.height = height * 2;
-    const ctx = out.getContext("2d")!;
-    ctx.scale(2, 2);
-    ctx.fillStyle = "#0a0a0b";
-    ctx.fillRect(0, 0, width, height);
-
-    const metal = (x0: number, y0: number, x1: number, y1: number, stops: number[]) => {
-      const g = ctx.createLinearGradient(x0, y0, x1, y1);
-      stops.forEach((o, i) => g.addColorStop(o, vars[`--metal-${i + 1}`]));
-      return g;
-    };
-    const flourish = (x: number, y: number, w: number) => {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(w / 600, w / 600);
-      ctx.fillStyle = metal(0, 0, 600, 0, [0, 0.3, 0.65, 1]);
-      ctx.fill(new Path2D(FLOURISH));
-      ctx.restore();
-    };
-
-    ctx.translate(-left, -top); // from here on, in screen coordinates
-    const pen = PEN_LINES["K. Manna"]!;
-    const [x, y, w, h] = pen.box;
-    ctx.save();
-    ctx.translate(name.left, name.top);
-    ctx.scale(name.width / w, name.height / h);
-    ctx.translate(-x, -y);
-    ctx.fillStyle = metal(x, y, x + w, y + h * 0.27, [0, 0.28, 0.58, 0.8, 1]);
-    ctx.fill(new Path2D(pen.ink));
-    ctx.restore();
-    flourish(under.left, under.top, under.width);
-
-    ctx.save();
-    ctx.translate(s.left, s.top);
-    replay(ctx);
-    ctx.restore();
-    if (line) flourish(s.left + line.x, s.top + line.y, line.w);
-
-    ctx.fillStyle = "#9a9a93";
-    ctx.font = "15px Arapey, Georgia, serif";
-    ctx.textAlign = "center";
-    ctx.fillText(window.location.host, left + width / 2, top + height - 26);
-
-    out.toBlob((blob) => {
-      if (!blob) return;
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "signed-with-koustav-manna.png";
-      a.click();
-      window.setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-    });
-  };
-
   return (
     <motion.div
       ref={sheet}
@@ -411,10 +344,7 @@ function Sheet({ vars, keepsNames, onClose }: { vars: Vars; keepsNames: boolean;
       <div className="pointer-events-none absolute inset-x-0 bottom-8 flex flex-wrap items-center justify-center gap-3 px-6 [&>*]:pointer-events-auto">
         {met && keepsNames && <NameForm strokes={strokes} />}
         {signed && (
-          <>
-            <button type="button" onClick={save} className="btn btn-solid">Save picture</button>
-            <button type="button" onClick={clear} className="btn btn-ghost">Start over</button>
-          </>
+          <button type="button" onClick={clear} className="btn btn-ghost">Start over</button>
         )}
         <button type="button" onClick={onClose} className="btn btn-ghost">Close</button>
       </div>
