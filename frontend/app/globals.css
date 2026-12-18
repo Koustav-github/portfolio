@@ -215,6 +215,16 @@ html[data-intro-seen] [data-intro-curtain] { display: none; }
   height: auto;
   animation: sign 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
+/* the same stroke under a visitor's autograph (GuestPen.tsx) */
+.guest-stroke {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  animation: sign 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+/* the message that floats by the autograph */
+.guest-note { animation: float 4s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-6px); } }
 @keyframes sign {
   from { clip-path: inset(0 100% 0 0); }
   to   { clip-path: inset(0 0 0 0); }
@@ -414,7 +424,7 @@ button:hover .flip__inner,
     scroll-behavior: auto !important;
   }
   /* show the signature already written */
-  .signature-line, .signature-stroke, .pen-stroke, .pen-settle { animation: none !important; }
+  .signature-line, .signature-stroke, .guest-stroke, .pen-stroke, .pen-settle { animation: none !important; }
   .pen-stroke { opacity: 1; stroke-dashoffset: 0; }
   .pen-settle { opacity: 1; }
 }

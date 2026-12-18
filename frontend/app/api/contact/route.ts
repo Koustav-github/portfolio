@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ENQUIRY_FIELDS, ENQUIRY_LIMITS as MAX } from "@/lib/enquiry";
+import { rateLimiter } from "@/lib/rate-limit";
 import { EMAIL as SITE_EMAIL } from "@/lib/site";
 
 /**
@@ -15,22 +16,7 @@ const FROM = process.env.CONTACT_FROM_EMAIL || "Portfolio <onboarding@resend.dev
 
 const EMAIL = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
 
-// Best effort: each server instance counts on its own, so this slows a
-// repeat sender down but is not a hard limit.
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-const recent = new Map<string, number[]>();
-
-function tooMany(ip: string) {
-  const now = Date.now();
-  recent.forEach((times, key) => {
-    if (now - times[times.length - 1] > WINDOW_MS) recent.delete(key);
-  });
-  const times = (recent.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (times.length >= MAX_PER_WINDOW) return true;
-  recent.set(ip, [...times, now]);
-  return false;
-}
+const tooMany = rateLimiter();
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
@@ -65,8 +51,7 @@ export async function POST(req: Request) {
     return fail("The form isn't available right now.", 503);
   }
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-  if (tooMany(ip)) return fail("Too many messages in a short time. Please try again later.", 429);
+  if (tooMany(req)) return fail("Too many messages in a short time. Please try again later.", 429);
 
   try {
     const res = await fetch("https://api.resend.com/emails", {

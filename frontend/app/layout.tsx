@@ -5,6 +5,7 @@ import MotionProvider from "@/components/MotionProvider";
 import SmoothScroll from "@/components/SmoothScroll";
 import Loader from "@/components/Loader";
 import Cursor from "@/components/Cursor";
+import GuestPen from "@/components/GuestPen";
 import { Analytics } from "@vercel/analytics/next";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -36,6 +37,11 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description },
 };
 
+// the guest pen asks for a name only when there is a database to keep it in
+const keepsNames = Boolean(
+  process.env.SUPABASE_URL && (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY),
+);
+
 export default function RootLayout({
   children,
 }: {
@@ -61,12 +67,13 @@ export default function RootLayout({
         <Cursor />
         <MotionProvider>
           <SmoothScroll>
-            <div className="relative flex min-h-screen flex-col">
+            <div data-site className="relative flex min-h-screen flex-col">
               <Navbar />
               <main className="relative flex-1 overflow-x-clip">{children}</main>
               <SiteFooter />
             </div>
           </SmoothScroll>
+          <GuestPen keepsNames={keepsNames} />
         </MotionProvider>
         <Analytics />
       </body>

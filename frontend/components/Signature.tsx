@@ -35,7 +35,7 @@ export default function Signature({
   /** called once the text and its underline have been written */
   onWritten?: () => void;
 }) {
-  const metal = useId();
+  const id = useId();
   const ref = useRef<HTMLSpanElement>(null);
   // 0 = not written yet (held at the start), then one more per writing
   const [take, setTake] = useState(0);
@@ -84,7 +84,7 @@ export default function Signature({
     at += t.time;
     return t;
   });
-  const uid = metal.replace(/:/g, "");
+  const uid = id.replace(/:/g, "");
 
   const done = useRef(onWritten);
   done.current = onWritten;
@@ -96,7 +96,9 @@ export default function Signature({
   }, [take, total]);
 
   return (
-    <span ref={ref} className={`relative inline-block ${className}`}>
+    // data-signature: three taps open the guest pen (GuestPen.tsx); the cursor
+    // grows over it as the only hint
+    <span ref={ref} data-signature data-cursor className={`relative inline-block touch-manipulation select-none ${className}`}>
       <span className="sr-only">{label ?? text.replace(/\n/g, " ")}</span>
       {/* a new key restarts the animations */}
       <span key={`text-${take}`} aria-hidden className="signature">
@@ -114,24 +116,32 @@ export default function Signature({
           ),
         )}
       </span>
-      <svg
+      <Flourish
         key={`stroke-${take}`}
-        aria-hidden
-        viewBox="0 0 600 40"
         className="signature-stroke"
         style={{ animationDelay: `${at - UNDERLINE_LEAD}s`, animationPlayState: held }}
-      >
-        <defs>
-          <linearGradient id={metal} x1="0" x2="1">
-            <stop offset="0" style={{ stopColor: "var(--metal-1)" }} />
-            <stop offset="0.3" style={{ stopColor: "var(--metal-2)" }} />
-            <stop offset="0.65" style={{ stopColor: "var(--metal-3)" }} />
-            <stop offset="1" style={{ stopColor: "var(--metal-4)" }} />
-          </linearGradient>
-        </defs>
-        <path fill={`url(#${metal})`} d="M2 30 C 150 14, 380 4, 598 6 C 400 9, 170 20, 6 34 Q 0 33, 2 30 Z" />
-      </svg>
+      />
     </span>
+  );
+}
+
+export const FLOURISH = "M2 30 C 150 14, 380 4, 598 6 C 400 9, 170 20, 6 34 Q 0 33, 2 30 Z";
+
+/** The pen stroke under a signature, 600 by 40. */
+export function Flourish({ className, style }: { className: string; style?: React.CSSProperties }) {
+  const metal = useId();
+  return (
+    <svg aria-hidden viewBox="0 0 600 40" className={className} style={style}>
+      <defs>
+        <linearGradient id={metal} x1="0" x2="1">
+          <stop offset="0" style={{ stopColor: "var(--metal-1)" }} />
+          <stop offset="0.3" style={{ stopColor: "var(--metal-2)" }} />
+          <stop offset="0.65" style={{ stopColor: "var(--metal-3)" }} />
+          <stop offset="1" style={{ stopColor: "var(--metal-4)" }} />
+        </linearGradient>
+      </defs>
+      <path fill={`url(#${metal})`} d={FLOURISH} />
+    </svg>
   );
 }
 
