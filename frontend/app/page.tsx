@@ -9,7 +9,7 @@ import StackCard from "@/components/StackCard";
 import ParallaxPortrait from "@/components/ParallaxPortrait";
 import WorkspaceBackdrop from "@/components/WorkspaceBackdrop";
 import EnquiryForm from "@/components/EnquiryForm";
-import Signature from "@/components/Signature";
+import HeroSignature from "@/components/HeroSignature";
 import { CV, GITHUB, LINKEDIN, MERGED_PRS, WRITEUP, X_PROFILE } from "@/lib/site";
 
 function XIcon({ size = 15 }: { size?: number }) {
@@ -119,13 +119,11 @@ export default function HomePage() {
         <WorkspaceBackdrop />
         <div className="relative z-10 mx-auto max-w-shell wrap-gutter pb-20 pt-36 sm:pt-44">
           <motion.div variants={stagger(0.09, 0.05)} initial="hidden" animate="show">
-            <motion.h1 variants={fadeUp}>
-              <Signature className="text-[clamp(4.25rem,22vw,11rem)]" />
-            </motion.h1>
+            <HeroSignature />
 
             <motion.p
               variants={fadeUp}
-              className="mt-8 max-w-2xl text-balance text-lg leading-relaxed text-fg-mute sm:text-xl"
+              className="mt-14 max-w-2xl text-balance text-lg leading-relaxed text-fg-mute sm:text-xl md:mt-8"
             >
               I train and ship{" "}
               <Link href="/ai-ml" className="text-fg underline decoration-ai decoration-2 underline-offset-4 transition-colors hover:text-ai">

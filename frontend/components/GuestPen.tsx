@@ -6,7 +6,8 @@ import Signature, { Flourish } from "./Signature";
 import { GUEST_LIMITS } from "@/lib/guest";
 
 /**
- * Easter egg. Tap any signature on the site three times (or type "sign") and
+ * Easter egg. Tap any signature on the site three times (or type "sign", or
+ * follow the hint by the name on the home page: HeroSignature.tsx) and
  * the visitor gets the pen: a dark sheet with the name written on it and room
  * to sign next to it in the same metallic ink. Their autograph gets an
  * underline and a word back. It stays in the browser unless they write their
@@ -44,10 +45,14 @@ export default function GuestPen({ asksName }: { asksName: boolean }) {
       setVars((v) => v ?? coloursAt(el));
     };
 
+    const openHere = () => open(document.querySelector("main [data-signature]") ?? document.documentElement);
+
     let taps = 0;
     let last = 0;
     const onClick = (e: MouseEvent) => {
-      const el = (e.target as Element).closest?.("[data-signature]");
+      const target = e.target as Element;
+      if (target.closest?.("[data-open-pen]")) return openHere();
+      const el = target.closest?.("[data-signature]");
       if (!el || el.closest("[data-guest-pen]")) {
         taps = 0;
         return;
@@ -70,7 +75,7 @@ export default function GuestPen({ asksName }: { asksName: boolean }) {
       typed = (typed + e.key.toLowerCase()).slice(-WORD.length);
       if (typed !== WORD) return;
       typed = "";
-      open(document.querySelector("main [data-signature]") ?? document.documentElement);
+      openHere();
     };
 
     document.addEventListener("click", onClick);
