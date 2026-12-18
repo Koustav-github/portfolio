@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ENQUIRY_FIELDS, ENQUIRY_LIMITS as MAX } from "@/lib/enquiry";
+import { EMAIL as SITE_EMAIL } from "@/lib/site";
 
 /**
  * Emails a project enquiry through Resend.
@@ -9,7 +10,7 @@ import { ENQUIRY_FIELDS, ENQUIRY_LIMITS as MAX } from "@/lib/enquiry";
  * CONTACT_FROM_EMAIL  sender; Resend's test sender only delivers to the
  *                     Resend account's own address until a domain is verified
  */
-const TO = process.env.CONTACT_TO_EMAIL || "koustav.2005.manna@gmail.com";
+const TO = process.env.CONTACT_TO_EMAIL || SITE_EMAIL;
 const FROM = process.env.CONTACT_FROM_EMAIL || "Portfolio <onboarding@resend.dev>";
 
 const EMAIL = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
@@ -54,9 +55,9 @@ export async function POST(req: Request) {
 
   if (!name || name.length > MAX.name) return fail("Please add your name.", 400);
   if (email.length > MAX.email || !EMAIL.test(email)) return fail("Please enter a valid email address.", 400);
-  if (!(ENQUIRY_FIELDS as readonly string[]).includes(field)) return fail("Please pick a type of work.", 400);
+  if (!(ENQUIRY_FIELDS as readonly string[]).includes(field)) return fail("Please choose what your message is about.", 400);
   if (message.length < MAX.minMessage || message.length > MAX.message) {
-    return fail(`Please describe the work in ${MAX.minMessage} to ${MAX.message} characters.`, 400);
+    return fail(`Please write a message of ${MAX.minMessage} to ${MAX.message} characters.`, 400);
   }
 
   if (!process.env.RESEND_API_KEY) {
@@ -78,8 +79,8 @@ export async function POST(req: Request) {
         from: FROM,
         to: [TO],
         reply_to: email,
-        subject: `Freelance enquiry: ${field} (${name})`,
-        text: `Name: ${name}\nEmail: ${email}\nType of work: ${field}\n\n${message}\n`,
+        subject: `Portfolio message: ${field} (${name})`,
+        text: `Name: ${name}\nEmail: ${email}\nAbout: ${field}\n\n${message}\n`,
       }),
       signal: AbortSignal.timeout(8000),
     });

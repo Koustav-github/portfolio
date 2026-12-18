@@ -6,35 +6,34 @@ import SmoothScroll from "@/components/SmoothScroll";
 import Loader from "@/components/Loader";
 import Cursor from "@/components/Cursor";
 import { Analytics } from "@vercel/analytics/next";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
+const title = "Koustav Manna, machine learning";
+const description =
+  "I train and ship deep learning models, most recently a 421M-parameter encoder that screens AI agents' tool calls in production. AI/ML intern at mastyf.ai and a junior at Jadavpur University.";
+
 export const metadata: Metadata = {
-  title: "Koustav Manna, software developer",
-  description:
-    "Koustav Manna builds full-stack web apps and machine learning systems. AI/ML intern at mastyf.ai, open-source contributor to MLflow, DeepEval and Stable-Baselines3, and a student at Jadavpur University.",
+  metadataBase: new URL(SITE_URL),
+  title,
+  description,
   keywords: [
     "Koustav Manna",
-    "Software Developer",
-    "Full Stack Developer",
     "Machine Learning",
     "Deep Learning",
     "PyTorch",
-    "System Design",
-    "HFT",
+    "Transformers",
+    "Model Evaluation",
+    "AI Agent Security",
     "MLOps",
-    "MLflow",
     "Open Source Contributor",
-    "Next.js",
     "Jadavpur University",
   ],
   icons: "/avatar-face.webp",
   authors: [{ name: "Koustav Manna" }],
-  openGraph: {
-    title: "Koustav Manna",
-    description:
-      "Full-stack web apps, machine learning, and the systems and MLOps behind them.",
-    type: "website",
-  },
+  // the picture is app/opengraph-image.png
+  openGraph: { title, description, type: "website", siteName: "Koustav Manna" },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export default function RootLayout({

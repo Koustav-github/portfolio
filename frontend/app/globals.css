@@ -339,9 +339,12 @@ html[data-intro-seen] [data-intro-curtain] { display: none; }
   transform-style: preserve-3d;
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.flip__face { display: block; backface-visibility: hidden; }
-.flip__face--front { transform: translateZ(0.5em); }
-.flip__face--back {
+.flip__face,
+.flip__inner::after { display: block; backface-visibility: hidden; }
+.flip__face { transform: translateZ(0.5em); }
+.flip__inner::after {
+  content: attr(data-label);
+  content: attr(data-label) / ""; /* empty alt text: screen readers read the label once */
   position: absolute;
   inset: 0;
   transform: rotateX(90deg) translateZ(0.5em);

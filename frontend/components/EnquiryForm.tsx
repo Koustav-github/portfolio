@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Check } from "lucide-react";
 import { ENQUIRY_FIELDS, ENQUIRY_LIMITS } from "@/lib/enquiry";
-
-const EMAIL = "koustav.2005.manna@gmail.com";
+import { EMAIL } from "@/lib/site";
 
 const control =
   "w-full rounded-[3px] border border-line-strong bg-bg px-3.5 py-3 text-base text-fg placeholder:text-fg-faint transition-colors hover:border-fg-faint focus:border-fg";
@@ -53,7 +52,7 @@ export default function EnquiryForm() {
           Message sent.
         </p>
         <p className="mt-3 leading-relaxed text-fg-mute">
-          Thanks for the details. I&apos;ll reply to the email address you gave.
+          Thank you. I&apos;ll reply to the email address you gave.
         </p>
         <button type="button" onClick={() => setStatus("idle")} className="btn btn-ghost mt-6">
           Send another
@@ -76,7 +75,7 @@ export default function EnquiryForm() {
       </div>
 
       <label className="mt-5 block">
-        <span className={labelText}>Type of work</span>
+        <span className={labelText}>What it&apos;s about</span>
         <select name="field" required defaultValue="" className={control} style={{ colorScheme: "dark" }}>
           <option value="" disabled>
             Choose one
@@ -88,14 +87,14 @@ export default function EnquiryForm() {
       </label>
 
       <label className="mt-5 block">
-        <span className={labelText}>About the work</span>
+        <span className={labelText}>Your message</span>
         <textarea
           name="message"
           required
           rows={5}
           minLength={ENQUIRY_LIMITS.minMessage}
           maxLength={ENQUIRY_LIMITS.message}
-          placeholder="What you need built, your timeline, and your budget if you have one"
+          placeholder="The role, project or question, and any dates that matter"
           className={`${control} resize-y`}
           data-lenis-prevent
         />
@@ -111,7 +110,7 @@ export default function EnquiryForm() {
 
       <div className="mt-6">
         <button type="submit" disabled={status === "sending"} className="btn btn-solid disabled:opacity-60">
-          {status === "sending" ? "Sending…" : "Send enquiry"}
+          {status === "sending" ? "Sending…" : "Send message"}
         </button>
         <p role="alert" className="mt-4 text-sm leading-relaxed text-fg empty:hidden">
           {error && (

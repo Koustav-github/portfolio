@@ -15,7 +15,8 @@ const UNDERLINE_TIME = 0.7; // matches .signature-stroke's animation in globals.
  * scripts/signature_strokes.py; a line it hasn't traced is revealed left to
  * right instead. It waits until it is in view (and, for an untraced line,
  * until its font has loaded), then writes again each time it scrolls back
- * into view and when the intro curtain lifts ("km:intro-done").
+ * into view and when the intro curtain lifts ("km:intro-done"). With `once`
+ * it is written a single time and then left alone.
  * `label` is what screen readers and search engines get when the visible
  * text is a short form (the name defaults to "K. Manna" / "Koustav Manna").
  * Size it with a font-size class. A "\n" in the text starts a new line.
@@ -24,11 +25,13 @@ export default function Signature({
   text = "K. Manna",
   label = text === "K. Manna" ? "Koustav Manna" : undefined,
   className = "",
+  once = false,
   onWritten,
 }: {
   text?: string;
   label?: string;
   className?: string;
+  once?: boolean;
   /** called once the text and its underline have been written */
   onWritten?: () => void;
 }) {
@@ -41,15 +44,17 @@ export default function Signature({
     const el = ref.current;
     if (!el) return;
     let visible = false;
+    let written = false;
     let away = true; // so the first time it is seen counts as coming into view
     // while the intro curtain is up, only the curtain's own signature writes
     const covered = () =>
       document.documentElement.hasAttribute("data-intro") && !el.closest("[data-intro-curtain]");
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
-      if (!visible) away = true;
+      if (!visible) away = !(once && written);
       else if (away && !covered()) {
         away = false;
+        written = true;
         setTake((t) => t + 1);
       }
     });
@@ -58,8 +63,9 @@ export default function Signature({
     if (text.split("\n").every((line) => PEN_LINES[line])) io.observe(el);
     else document.fonts.ready.then(() => live && io.observe(el));
     const onIntro = () => {
-      if (!visible) return;
+      if (!visible || (once && written)) return;
       away = false;
+      written = true;
       setTake((t) => t + 1);
     };
     window.addEventListener("km:intro-done", onIntro);
@@ -68,7 +74,7 @@ export default function Signature({
       io.disconnect();
       window.removeEventListener("km:intro-done", onIntro);
     };
-  }, [text]);
+  }, [text, once]);
   const held = take === 0 ? "paused" : undefined;
 
   let at = START;
@@ -80,12 +86,12 @@ export default function Signature({
   });
   const uid = metal.replace(/:/g, "");
 
-  const written = useRef(onWritten);
-  written.current = onWritten;
+  const done = useRef(onWritten);
+  done.current = onWritten;
   const total = at - UNDERLINE_LEAD + UNDERLINE_TIME;
   useEffect(() => {
     if (!take) return;
-    const t = window.setTimeout(() => written.current?.(), total * 1000);
+    const t = window.setTimeout(() => done.current?.(), total * 1000);
     return () => window.clearTimeout(t);
   }, [take, total]);
 

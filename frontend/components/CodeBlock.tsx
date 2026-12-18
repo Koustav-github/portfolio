@@ -24,8 +24,8 @@ const PATTERNS: Record<Lang, RegExp> = {
   ),
   py: new RegExp(
     `(?<comment>#.*)|(?<string>${STRING})|(?<function>@\\w+)` +
-      `|(?<keyword>${words("from|import|def|class|return|if|else|elif|for|in|and|or|not|with|as|lambda")})` +
-      `|(?<type>${words("ChatOpenAI|StateGraph|ToolNode|TypedDict|Annotated|AgentState|END|str")})|(?<number>${NUMBER})`,
+      `|(?<keyword>${words("from|import|def|class|return|raise|assert|if|else|elif|for|in|is|and|or|not|with|as|lambda|None|True|False")})` +
+      `|(?<type>${words("BDH|Optional|HTTPException|dict|bool|float|int|str")})|(?<number>${NUMBER})`,
     "g"
   ),
 };
@@ -52,12 +52,15 @@ export default function CodeBlock({
   filename,
   lang,
   label,
+  source,
   maxHeight,
 }: {
   code: string;
   filename: string;
   lang: Lang;
   label: string;
+  /** where the file lives, linked from the tab bar */
+  source?: string;
   maxHeight?: number;
 }) {
   const lines = useMemo(() => code.split("\n"), [code]);
@@ -71,7 +74,18 @@ export default function CodeBlock({
           <span className="font-mono text-xs text-fg">{filename}</span>
         </div>
         <span className="ml-auto px-4 text-xs text-fg-faint">
-          {label}
+          {source ? (
+            <a
+              href={source}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-fg-mute underline decoration-line-strong underline-offset-4 transition-colors hover:text-fg"
+            >
+              Full file on GitHub
+            </a>
+          ) : (
+            label
+          )}
         </span>
       </div>
 

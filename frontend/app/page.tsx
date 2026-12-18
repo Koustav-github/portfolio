@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Mail, Linkedin, GitPullRequest, Star, Github, Briefcase } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, Linkedin, GitPullRequest, Star, Github, Briefcase, FileText } from "lucide-react";
 import Reveal, { fadeUp, stagger } from "@/components/Reveal";
 import FlipText from "@/components/FlipText";
 import StackCard from "@/components/StackCard";
@@ -10,6 +10,7 @@ import ParallaxPortrait from "@/components/ParallaxPortrait";
 import WorkspaceBackdrop from "@/components/WorkspaceBackdrop";
 import EnquiryForm from "@/components/EnquiryForm";
 import Signature from "@/components/Signature";
+import { CV, EMAIL, GITHUB, LINKEDIN, MERGED_PRS, WRITEUP, X_PROFILE } from "@/lib/site";
 
 function XIcon({ size = 15 }: { size?: number }) {
   return (
@@ -22,32 +23,32 @@ function XIcon({ size = 15 }: { size?: number }) {
 /* ── Data ─────────────────────────────────────────────────── */
 const disciplines = [
   {
-    href: "/webdev",
-    name: "Web Development",
-    accent: "var(--web)",
-    blurb: "Full-stack apps in Next.js, TypeScript and Node, from the interface down to the database.",
-    stack: ["Next.js", "React", "TypeScript", "Node", "Postgres"],
-  },
-  {
     href: "/ai-ml",
     name: "AI / ML",
     accent: "var(--ai)",
-    blurb: "Training neural networks, fine-tuning transformers, and building retrieval and agent systems on top of LLMs.",
-    stack: ["PyTorch", "Deep Learning", "LLMs", "RAG", "Hugging Face"],
+    blurb: "Transformer classifiers, vision models and model-merging experiments: trained, tested against attacks, and served.",
+    stack: ["PyTorch", "Transformers", "TensorFlow", "ONNX Runtime", "YOLOv8"],
+  },
+  {
+    href: "/webdev",
+    name: "Web Development",
+    accent: "var(--web)",
+    blurb: "Full-stack apps in Next.js, TypeScript and FastAPI, from the interface down to the database.",
+    stack: ["Next.js", "React", "TypeScript", "FastAPI", "Postgres"],
   },
   {
     href: "/others",
     name: "Others",
     accent: "var(--chain)",
-    blurb: "System design, low-latency trading systems, and the MLOps that gets models into production.",
-    stack: ["System Design", "HFT", "C++", "MLOps", "Distributed"],
+    blurb: "The MLOps, system design and security testing that decide whether a trained model can go live.",
+    stack: ["MLOps", "System Design", "AWS", "Docker", "Red-teaming"],
   },
 ];
 
 const stackGroups = [
-  { label: "WebDev", color: "var(--web)", items: ["Next.js", "React", "TypeScript", "Node", "FastAPI", "Tailwind", "PostgreSQL", "Prisma"] },
-  { label: "AI / ML", color: "var(--ai)", items: ["PyTorch", "TensorFlow", "scikit-learn", "Hugging Face", "LangChain", "LangGraph", "RAG", "pandas"] },
-  { label: "Others", color: "var(--chain)", items: ["C++", "MLflow", "Kubernetes", "System Design", "Kafka", "Redis", "gRPC", "Docker"] },
+  { label: "AI / ML", color: "var(--ai)", items: ["PyTorch", "TensorFlow", "Transformers", "scikit-learn", "XGBoost", "YOLOv8", "ONNX Runtime"] },
+  { label: "MLOps", color: "var(--chain)", items: ["Docker", "AWS ECS Fargate", "SageMaker", "Lambda", "MLflow", "GitHub Actions", "CloudWatch"] },
+  { label: "WebDev", color: "var(--web)", items: ["Next.js", "React", "TypeScript", "Node", "FastAPI", "Tailwind", "PostgreSQL"] },
 ];
 
 const internship = {
@@ -61,15 +62,16 @@ const internship = {
   points: [
     "Owned the tool-call guard end to end, from training data to production serving on AWS: replaced a 1.5B-parameter LLM guard with a ~421M-parameter encoder that judges each MCP call or result in a single forward pass, served as an int8 ONNX build on CPU.",
     "Red-teamed the agent firewall with a custom attack engine that hid known injection payloads in 6 formats the model had never seen. Revived the broken CI protocol fuzzer and closed the 4 policy bypasses it found.",
-    "Top contributor to the repo: OAuth sign-in, Razorpay checkout, a hosted model API with scoped keys and rate limits, EC2 deploy scripts, the Python and TypeScript agent libraries, a VS Code extension and a GitHub Action.",
+    "Also shipped the hosted model API and the Python and TypeScript agent libraries.",
   ],
   metrics: [
-    { from: "5.3%", to: "98.7%", l: "held-out attacks caught" },
-    { from: "3.5 s", to: "0.27 s", l: "check time per call (CPU)" },
+    { from: "", to: "98.7%", l: "held-out attacks caught" },
+    { from: "", to: "0 of 180", l: "harmless look-alikes wrongly blocked" },
     { from: "19.8%", to: "0.3%", l: "AgentDojo attack success" },
     { from: "", to: "82.7%", l: "of 777 disguised red-team attacks caught" },
+    { from: "1.5B", to: "421M", l: "parameters" },
+    { from: "3.5 s", to: "0.27 s", l: "check time per call (CPU)" },
   ],
-  diff: "+75.5k / −31.4k",
   tags: ["PyTorch", "Transformers", "ONNX Runtime", "FastAPI", "AWS EC2", "TypeScript"],
   href: "https://www.mastyf.ai/",
 };
@@ -102,10 +104,11 @@ const openSource = [
 ];
 
 const contacts = [
-  { label: "GitHub", value: "Koustav Manna", href: "https://www.github.com/Koustav-github", icon: Github },
-  { label: "Email", value: "koustav.2005.manna@gmail.com", href: "mailto:koustav.2005.manna@gmail.com", icon: Mail },
-  { label: "LinkedIn", value: "Koustav Manna", href: "https://www.linkedin.com/in/koustav-manna-b6a64330b/", icon: Linkedin },
-  { label: "X", value: "Koustav Manna", href: "https://x.com/KoustavMan51112", icon: XIcon },
+  { label: "CV", value: "PDF, one page", href: CV, icon: FileText },
+  { label: "Email", value: EMAIL, href: `mailto:${EMAIL}`, icon: Mail },
+  { label: "GitHub", value: "Koustav Manna", href: GITHUB, icon: Github },
+  { label: "LinkedIn", value: "Koustav Manna", href: LINKEDIN, icon: Linkedin },
+  { label: "X", value: "Koustav Manna", href: X_PROFILE, icon: XIcon },
 ];
 
 /* ── Page ─────────────────────────────────────────────────── */
@@ -125,27 +128,26 @@ export default function HomePage() {
               variants={fadeUp}
               className="mt-8 max-w-2xl text-balance text-lg leading-relaxed text-fg-mute sm:text-xl"
             >
-              I build{" "}
-              <Link href="/webdev" className="text-fg underline decoration-web decoration-2 underline-offset-4 transition-colors hover:text-web">
-                full-stack web apps
-              </Link>
-              , train{" "}
+              I train and ship{" "}
               <Link href="/ai-ml" className="text-fg underline decoration-ai decoration-2 underline-offset-4 transition-colors hover:text-ai">
-                machine learning models
+                deep learning models
               </Link>
-              , and design the{" "}
-              <Link href="/others" className="text-fg underline decoration-chain decoration-2 underline-offset-4 transition-colors hover:text-chain">
-                systems
+              . Most recently, a{" "}
+              <Link href={WRITEUP} className="text-fg underline decoration-ai decoration-2 underline-offset-4 transition-colors hover:text-ai">
+                421M-parameter encoder
               </Link>{" "}
-              that run them.
+              that screens AI agents&apos; tool calls in production.
             </motion.p>
 
             <motion.div variants={fadeUp} className="mt-10 flex flex-wrap items-center gap-3">
-              <a href="#index" className="btn btn-solid">
-                <FlipText label="See the work" light="#0a0a0b" />
+              <Link href={WRITEUP} className="btn btn-solid">
+                <FlipText label="How Protocol X works" light="#0a0a0b" />
+              </Link>
+              <a href={CV} target="_blank" className="btn btn-ghost">
+                <FlipText label="CV" light="var(--fg)" />
               </a>
-              <a href="#contact" className="btn btn-ghost">
-                <FlipText label="Start a project" light="var(--fg)" />
+              <a href={`mailto:${EMAIL}`} className="btn btn-ghost">
+                <FlipText label="Email me" light="var(--fg)" />
               </a>
             </motion.div>
           </motion.div>
@@ -160,19 +162,22 @@ export default function HomePage() {
           <motion.div variants={fadeUp} className="ml-auto max-w-xl">
             <h2 className="heading">About</h2>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-fg">
-              I&apos;m a junior at Jadavpur University, and most of my work sits
-              where web development and AI overlap.
+              I&apos;m a junior in mechanical engineering at Jadavpur University,
+              and I taught myself machine learning.
             </p>
             <div className="mt-6 space-y-4 text-pretty leading-relaxed text-fg-mute">
               <p>
-                I build web apps with Next.js and FastAPI, and AI agents with
-                LangGraph and retrieval. Right now I&apos;m an AI/ML intern at
-                mastyf.ai, where I trained the model that screens AI agents&apos;
-                tool calls.
+                Right now I&apos;m an AI/ML intern at mastyf.ai. I built the
+                classifier that screens AI agents&apos; tool calls there, and the
+                attack engine that tries to get past it. Before that I fine-tuned
+                vision models to grade how fresh a fish is, and worked with a team
+                training small language models from scratch to find out what
+                breaks when you merge two of them.
               </p>
               <p>
-                Outside work I fix bugs in the open-source ML libraries I use, among
-                them MLflow, DeepEval and Stable-Baselines3.
+                I also fix bugs in the open-source ML libraries I use, among them
+                MLflow, DeepEval and Stable-Baselines3. I&apos;m looking for a
+                machine learning internship for summer 2027.
               </p>
             </div>
           </motion.div>
@@ -189,19 +194,16 @@ export default function HomePage() {
         <motion.h3 variants={fadeUp} className="subheading mb-5">Internship</motion.h3>
         <div className="mb-14 border-t border-line">
           <motion.div variants={fadeUp} style={{ ["--accent" as string]: internship.accent }}>
-            <a
-              href={internship.href}
-              target="_blank"
-              rel="noopener noreferrer"
+            <div
               className="group relative grid grid-cols-1 items-start gap-x-5 gap-y-4 border-b border-line py-7 transition-colors sm:grid-cols-[minmax(0,15rem)_1fr_auto] sm:items-center sm:gap-x-8 sm:pl-5"
             >
               <span className="pointer-events-none absolute left-0 top-0 h-full w-0.5 origin-top scale-y-0 bg-accent transition-transform duration-300 ease-out group-hover:scale-y-100" />
 
               {/* company identity */}
               <div className="min-w-0">
-                <div className="truncate font-mono text-sm text-fg">
+                <a href={internship.href} target="_blank" rel="noopener noreferrer" className="block w-fit font-mono text-sm text-fg">
                   <FlipText label={internship.company} light={internship.accent} />
-                </div>
+                </a>
                 <div className="mt-1.5 text-xs text-fg-faint">{internship.what}</div>
                 <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-[11px] text-fg-faint">
                   <span className="inline-flex items-center gap-1.5">
@@ -230,7 +232,7 @@ export default function HomePage() {
                     </li>
                   ))}
                 </ul>
-                <dl className="mt-5 grid max-w-2xl grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line lg:grid-cols-4">
+                <dl className="mt-5 grid max-w-2xl grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line lg:grid-cols-3">
                   {internship.metrics.map((m) => (
                     <div key={m.l} className="bg-bg px-3.5 py-3">
                       <dt className="font-mono text-sm tabular-nums text-fg">
@@ -246,23 +248,39 @@ export default function HomePage() {
                   {internship.tags.map((t) => (
                     <span key={t} className="chip">{t}</span>
                   ))}
-                  <span className="ml-1 font-mono text-[11px] text-fg-faint tabular-nums">
-                    {internship.diff}
-                  </span>
                 </div>
+                <Link
+                  href={WRITEUP}
+                  className="mt-5 inline-flex items-center gap-2 text-sm text-accent underline-offset-4 hover:underline"
+                >
+                  Read how it was tested, and what it still misses <ArrowRight size={14} aria-hidden />
+                </Link>
               </div>
 
-              <span className="hidden h-11 w-11 place-items-center rounded-full border border-line text-fg-mute transition-all duration-300 group-hover:border-accent group-hover:text-accent sm:grid">
+              <a
+                href={internship.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="mastyf.ai"
+                className="hidden h-11 w-11 place-items-center rounded-full border border-line text-fg-mute transition-all duration-300 group-hover:border-accent group-hover:text-accent sm:grid"
+              >
                 <ArrowUpRight size={18} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </span>
-            </a>
+              </a>
+            </div>
           </motion.div>
         </div>
 
         {/* open source */}
         <motion.div variants={fadeUp} className="mb-5 flex items-baseline justify-between gap-4">
           <h3 className="subheading">Open source</h3>
-          <span className="shrink-0 text-sm text-fg-mute">50+ PRs merged</span>
+          <a
+            href={MERGED_PRS}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 text-sm text-fg-mute underline decoration-line-strong underline-offset-4 transition-colors hover:text-fg"
+          >
+            50+ PRs merged
+          </a>
         </motion.div>
         <div className="focus-dim grid gap-4 md:grid-cols-3">
           {openSource.map((o) => (
@@ -344,14 +362,13 @@ export default function HomePage() {
         <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-start">
           <div>
             <motion.div variants={fadeUp}>
-              <h2 className="heading">Freelance &amp; contact</h2>
+              <h2 className="heading">Contact</h2>
               <p className="mt-4 max-w-md text-lg leading-relaxed text-fg">
-                I take freelance work in web development, AI/ML, system design and
-                MLOps, and I&apos;m open to internships and collaborations.
+                I&apos;m looking for a machine learning internship for summer 2027.
               </p>
               <p className="mt-5 max-w-md leading-relaxed text-fg-mute">
-                Tell me about the project in the form and it comes straight to my
-                inbox, or write to me on any of these.
+                The form comes straight to my inbox, or you can write to me on any
+                of these.
               </p>
             </motion.div>
 

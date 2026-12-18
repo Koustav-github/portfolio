@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Mail, Linkedin, ArrowUpRight, Github } from "lucide-react";
+import { Mail, Linkedin, Github } from "lucide-react";
+import { CV, EMAIL, GITHUB, LINKEDIN, X_PROFILE } from "@/lib/site";
 
 function XIcon({ size = 15 }: { size?: number }) {
   return (
@@ -10,10 +11,10 @@ function XIcon({ size = 15 }: { size?: number }) {
 }
 
 const socials = [
-  { label: "Email", href: "mailto:koustav.2005.manna@gmail.com", icon: Mail },
-  { label: "Github", href: "https://github.com/Koustav-github", icon: Github },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/koustav-manna-b6a64330b/", icon: Linkedin },
-  { label: "X", href: "https://x.com/KoustavMan51112", icon: XIcon },
+  { label: "Email", href: `mailto:${EMAIL}`, icon: Mail },
+  { label: "Github", href: GITHUB, icon: Github },
+  { label: "LinkedIn", href: LINKEDIN, icon: Linkedin },
+  { label: "X", href: X_PROFILE, icon: XIcon },
 ];
 
 export default function SiteFooter() {
@@ -23,13 +24,15 @@ export default function SiteFooter() {
       <div className="mx-auto max-w-shell wrap-gutter py-12">
         <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="mb-3 text-sm text-fg-mute">Open to freelance work and internships</p>
-            <Link
-              href="/#contact"
-              className="font-display text-2xl text-fg underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-fg"
-            >
-              Send me a message
-            </Link>
+            <p className="mb-3 text-sm text-fg-mute">Looking for a machine learning internship for summer 2027</p>
+            <div className="flex flex-wrap gap-x-7 gap-y-2 font-display text-2xl text-fg">
+              <Link href="/#contact" className="underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-fg">
+                Send me a message
+              </Link>
+              <a href={CV} target="_blank" className="underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-fg">
+                Read my CV
+              </a>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             {socials.map(({ label, href, icon: Icon }) => (
@@ -49,6 +52,7 @@ export default function SiteFooter() {
 
         <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 text-xs text-fg-faint sm:flex-row sm:items-center sm:justify-between">
           <span>© {year} Koustav Manna, Jadavpur University</span>
+          <span>I also take freelance work in machine learning, web development and MLOps.</span>
         </div>
       </div>
     </footer>

@@ -18,86 +18,89 @@ const accentVars = {
 
 const pillars = [
   {
-    title: "System Design",
-    desc: "Systems that keep working as load grows: how data is partitioned and cached, and which consistency trade-offs that forces.",
-    points: ["Horizontal scaling & sharding", "Caching + CDN strategy", "Message queues (Kafka)", "CAP & consistency trade-offs"],
-  },
-  {
-    title: "HFT / Low-Latency",
-    desc: "Trading systems where microseconds count, from the order book down to how data sits in the CPU cache.",
-    points: ["Limit order book & matching", "Lock-free data structures", "Market-data ingestion", "Backtesting & risk checks"],
-  },
-  {
     title: "MLOps",
-    desc: "Getting a model from a notebook into production, and keeping every step automated, versioned and monitored.",
-    points: ["Experiment tracking & model registry", "Reproducible pipelines (DVC + CI)", "Eval gates before promotion", "Drift & latency monitoring"],
+    desc: "Getting a trained model into production, and noticing when it stops being good enough to stay there.",
+    points: ["Evaluation gates before promotion", "A versioned model registry", "One container per model version", "Quality checks on live traffic"],
+  },
+  {
+    title: "System Design",
+    desc: "The services around a model: who may call it, how often, and what happens when a part of it is down.",
+    points: ["Scoped API keys", "Rate limits per workspace", "Sandboxed model execution", "Deploys that fail without taking the service down"],
+  },
+  {
+    title: "Agent Security",
+    desc: "Attacking mastyf.ai's agent firewall before someone else does, and closing what gets through.",
+    points: ["Injection payloads in 6 unseen formats", "Protocol fuzzing in CI", "4 policy bypasses found and closed", "AgentDojo benchmark runs"],
   },
 ];
 
+// the stages a model goes through in Verity
 const mlopsLoop = [
   {
-    t: "Version",
-    d: "Data, code, and weights move together. DVC + Git so any model in production traces back to one commit, one dataset hash, one seed.",
-    tools: ["DVC", "Git", "LakeFS"],
+    t: "Identify",
+    d: "Reads the uploaded model in a sandbox to find its framework, task and input shape. The sandbox has no credentials, because loading a pickle runs its code.",
+    tools: ["scikit-learn", "XGBoost", "LightGBM"],
   },
   {
-    t: "Track",
-    d: "Every run logs its parameters, metrics and artifacts, so no result lives only in a notebook cell. The model registry records what is staged and what is live.",
-    tools: ["MLflow", "W&B"],
-  },
-  {
-    t: "Automate",
-    d: "Pipelines are written as code. Retraining runs on a schedule, and CI reruns the whole pipeline on every PR so the training path keeps working.",
-    tools: ["Airflow", "GitHub Actions"],
+    t: "Evaluate",
+    d: "Scores the model on labelled data it hasn't seen, and measures latency, memory and CPU in the same run.",
+    tools: ["scikit-learn"],
   },
   {
     t: "Gate",
-    d: "A model is promoted only after it passes eval suites, beats the current model on regression baselines, and holds up on per-slice metrics.",
-    tools: ["DeepEval", "pytest"],
+    d: "Promotes the model only if every threshold passes. A metric that couldn't be measured counts as a failure.",
+    tools: ["Python"],
+  },
+  {
+    t: "Register",
+    d: "Stores the version, its scores and its files, and archives the version it replaces, so any past one can be opened again.",
+    tools: ["PostgreSQL", "Alembic", "S3"],
   },
   {
     t: "Serve",
-    d: "Inference runs in a container behind a versioned API, quantized or compiled to ONNX where latency matters, with canary rollouts and a one-command rollback.",
-    tools: ["Docker", "ONNX", "BentoML"],
+    d: "Builds a container from the environment the model was trained in and puts it behind a predict endpoint, locally or on AWS.",
+    tools: ["Docker", "ECS Fargate", "FastAPI"],
   },
   {
     t: "Watch",
-    d: "Drift, data quality, latency and cost on one dashboard, with alerts that can trigger retraining.",
-    tools: ["Prometheus", "Evidently"],
+    d: "Compares each 15 minutes of traffic with the 15 before, and runs the same gate again as real labels come in.",
+    tools: ["CloudWatch"],
   },
 ];
 
 const stack = [
-  { group: "System Design", items: ["Distributed Systems", "Caching", "Kafka", "Redis", "Load Balancing", "Sharding"] },
-  { group: "HFT / Latency", items: ["C++", "Order Books", "Backtesting", "Market Data", "WebSockets", "Lock-Free"] },
-  { group: "MLOps", items: ["MLflow", "DVC", "Airflow", "BentoML", "ONNX", "Evidently"] },
-  { group: "Infra", items: ["Docker", "Kubernetes", "GitHub Actions", "Postgres", "gRPC", "Prometheus"] },
+  { group: "MLOps", items: ["MLflow", "ONNX Runtime", "SageMaker", "Modal", "DeepEval"] },
+  { group: "Cloud", items: ["ECS Fargate", "Lambda", "EC2", "S3", "CloudWatch"] },
+  { group: "Infra", items: ["Docker", "GitHub Actions", "PostgreSQL", "Redis", "Alembic"] },
+  { group: "Testing", items: ["pytest", "Vitest", "Protocol fuzzing", "Red-teaming", "AgentDojo"] },
 ];
 
 const projects = [
-  { title: "Verity", description: "CI/CD for ML models: evaluation gates, a versioned registry, containerized serving and production monitoring, with no manual deployment steps.", tags: ["Python", "MLOps", "CI/CD", "Docker"], github: "https://github.com/Koustav-github/Verity" },
-  { title: "Exam Management", description: "An exam management system built in Python with Mako templates.", tags: ["Python", "Mako", "SQL"], github: "https://github.com/Koustav-github/ExamManagement" },
+  { title: "Verity", description: "CI/CD for ML models: evaluation gates, a versioned registry, a container per model and monitoring in production, with no manual deployment steps.", tags: ["FastAPI", "PostgreSQL", "Docker", "ECS Fargate", "CloudWatch"], github: "https://github.com/Koustav-github/Verity" },
 ];
 
-const code = `# Cache-aside read-through with Redis
-import json
-import redis
+// from Verity, unchanged
+const code = `_OPS = {
+    ">=": lambda actual, target: actual >= target,
+    "<=": lambda actual, target: actual <= target,
+    ">": lambda actual, target: actual > target,
+    "<": lambda actual, target: actual < target,
+}
 
-cache = redis.Redis(host="localhost", port=6379, decode_responses=True)
-TTL = 300  # seconds
 
-def get_user(user_id: str) -> dict:
-    key = f"user:{user_id}"
-    cached = cache.get(key)
-    if cached:
-        return json.loads(cached)            # cache hit
+def apply_thresholds(*, scores, thresholds):
+    """Compare scores against the thresholds as applied, returning (verdict, failed_on).
 
-    user = db.fetch_user(user_id)            # miss -> source of truth
-    cache.set(key, json.dumps(user), ex=TTL) # populate cache
-    return user
-
-def invalidate(user_id: str) -> None:
-    cache.delete(f"user:{user_id}")          # drop the entry after a write`;
+    A threshold whose metric was skipped or could not be measured is a failure, not a
+    silent pass — a gate nobody could evaluate has not been cleared.
+    """
+    failed_on = []
+    for threshold in thresholds:
+        actual = scores.get(threshold["metric"])
+        op = _OPS.get(threshold["op"])
+        if actual is None or op is None or not op(actual, threshold["value"]):
+            failed_on.append({**threshold, "actual": actual})
+    return ("pass" if not failed_on else "fail"), failed_on`;
 
 export default function OthersPage() {
   return (
@@ -115,12 +118,11 @@ export default function OthersPage() {
 
             <div className="mt-10 text-center">
               <motion.h1 variants={fadeUp}>
-                <Signature text="Others" className="text-[clamp(3.5rem,9vw,5rem)] [--underline-drop:-0.15em]" />
+                <Signature once text="Others" className="text-[clamp(3.5rem,9vw,5rem)] [--underline-drop:-0.15em]" />
               </motion.h1>
               <motion.p variants={fadeUp} className="mx-auto mt-7 max-w-lg text-pretty leading-relaxed text-fg-mute">
-                Everything else I work on: system design, low-latency trading
-                systems, and the MLOps that takes a model from a notebook to
-                production and keeps it working there.
+                What it takes to keep a model in production: MLOps, the systems
+                around it, and attacking it before someone else does.
               </motion.p>
             </div>
           </motion.div>
@@ -155,10 +157,10 @@ export default function OthersPage() {
       {/* ── MLOps loop ────────────────────────────────────── */}
       <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
         <motion.div variants={fadeUp} className="mb-10">
-          <h2 className="heading">MLOps</h2>
+          <h2 className="heading">From model to service</h2>
           <p className="mt-4 max-w-xl text-pretty leading-relaxed text-fg-mute">
-            Six stages take a model from a notebook result to something a team can
-            ship, trust and roll back. I automate each one.
+            The six stages a trained model goes through in Verity, my CI/CD tool
+            for ML models. One call runs all of them.
           </p>
         </motion.div>
 
@@ -201,17 +203,17 @@ export default function OthersPage() {
       {/* ── Code ──────────────────────────────────────────── */}
       <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
         <motion.div variants={fadeUp} className="mb-8">
-          <h2 className="heading">System design</h2>
-          <p className="mt-4 max-w-md leading-relaxed text-fg-mute">A cache-aside read with Redis: check the cache, fall back to the database on a miss, then fill the cache for next time.</p>
+          <h2 className="heading">The promotion gate</h2>
+          <p className="mt-4 max-w-md leading-relaxed text-fg-mute">The check in Verity that decides whether a model goes live. Monitoring calls the same function later, so a live model is held to the rules it was promoted under.</p>
         </motion.div>
         <motion.div variants={fadeUp}>
-          <CodeBlock code={code} filename="cache.py" lang="py" label="Python" maxHeight={460} />
+          <CodeBlock code={code} filename="score.py" lang="py" label="Python" source="https://github.com/Koustav-github/Verity/blob/HEAD/server/agents/brain2/nat/score.py" />
         </motion.div>
       </Reveal>
 
       {/* ── Projects ──────────────────────────────────────── */}
       <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
-        <motion.h2 variants={fadeUp} className="heading mb-10">Projects</motion.h2>
+        <motion.h2 variants={fadeUp} className="heading mb-10">Project</motion.h2>
         <div className="focus-dim grid gap-5 sm:grid-cols-2">
           {projects.map((p) => (
             <motion.div key={p.title} variants={fadeUp}>

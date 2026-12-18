@@ -1,6 +1,7 @@
 "use client";
 
-import { ExternalLink, Github } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ExternalLink, Github } from "lucide-react";
 
 interface ProjectCardProps {
   title: string;
@@ -8,6 +9,8 @@ interface ProjectCardProps {
   tags: string[];
   github?: string;
   live?: string;
+  /** a page on this site about the project */
+  writeup?: string;
   /** optional screenshot shown faded in the background on hover */
   image?: string;
 }
@@ -18,6 +21,7 @@ export default function ProjectCard({
   tags,
   github,
   live,
+  writeup,
   image,
 }: ProjectCardProps) {
   return (
@@ -70,6 +74,15 @@ export default function ProjectCard({
             </span>
           ))}
         </div>
+
+        {writeup && (
+          <Link
+            href={writeup}
+            className="mt-5 inline-flex w-fit items-center gap-2 text-sm text-accent underline-offset-4 hover:underline"
+          >
+            Read the write-up <ArrowRight size={14} aria-hidden />
+          </Link>
+        )}
       </div>
     </article>
   );

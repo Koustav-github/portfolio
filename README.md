@@ -1,17 +1,21 @@
 # Koustav Manna, portfolio
 
 Source for [koustav-manna.dev](https://koustav-manna.dev), my personal site. It covers my work in
-full-stack web development, AI/ML, and system design and MLOps, my internship at mastyf.ai, and my
-open-source contributions.
+machine learning, web development and MLOps, my internship at mastyf.ai, and my open-source
+contributions.
 
 ## Pages
 
-| Route     | What's on it                                                                                          |
-|-----------|-------------------------------------------------------------------------------------------------------|
-| `/`       | Signed intro, about, work experience (internship and open source), disciplines, stack, contact form  |
-| `/webdev` | Web stack, a Next.js server action sample, web projects                                               |
-| `/ai-ml`  | The ML pipeline, toolkit, a PyTorch training sample, ML projects including Protocol X and Verity      |
-| `/others` | System design, low-latency trading and MLOps, the six MLOps stages, a Redis caching sample, projects  |
+| Route               | What's on it                                                                              |
+|---------------------|-------------------------------------------------------------------------------------------|
+| `/`                 | Signed intro, about, internship and open source, disciplines, stack, contact form         |
+| `/ai-ml`            | ML projects, the merge step from Model Surgery, the model lifecycle, toolkit              |
+| `/ai-ml/protocol-x` | Write-up of Protocol X: why an encoder, how it was tested, what it misses                 |
+| `/webdev`           | Web stack, currency handling from Penny, web projects                                     |
+| `/others`           | MLOps, system design and agent security, Verity's six stages and its promotion gate       |
+
+Code samples on the site are copied from the linked repositories. Contact details, the CV path and
+other shared links live in `frontend/lib/site.ts`; the CV itself is `frontend/public/Koustav-Manna-CV.pdf`.
 
 ## Stack
 
@@ -44,7 +48,7 @@ The form posts to `frontend/app/api/contact/route.ts`, which emails the enquiry 
 | Variable             | Needed   | What it does                                                                                       |
 |----------------------|----------|----------------------------------------------------------------------------------------------------|
 | `RESEND_API_KEY`     | Yes      | Without it the form replies "The form isn't available right now."                                  |
-| `CONTACT_TO_EMAIL`   | No       | Inbox that receives enquiries. Defaults to koustav.2005.manna@gmail.com                            |
+| `CONTACT_TO_EMAIL`   | No       | Inbox that receives enquiries. Defaults to the address in `lib/site.ts`                            |
 | `CONTACT_FROM_EMAIL` | No       | Sender address. Needs a domain verified in Resend; until then, mail only reaches the Resend account's own address |
 
 On Vercel, add the same variables under Settings > Environment Variables.
@@ -59,6 +63,8 @@ frontend/
 ├── app/
 │   ├── page.tsx              home
 │   ├── webdev/ ai-ml/ others/
+│   ├── ai-ml/protocol-x/     the Protocol X write-up
+│   ├── opengraph-image.png   the picture shown when the site is shared
 │   ├── api/contact/route.ts  emails enquiries through Resend
 │   ├── globals.css           colours, type and component styles
 │   ├── layout.tsx            metadata, navbar, footer, loader
@@ -69,6 +75,7 @@ frontend/
 │   ├── Loader.tsx            the intro screen
 │   ├── EnquiryForm.tsx
 │   └── ...
+├── lib/site.ts               contact details and shared links
 ├── lib/enquiry.ts            form fields and limits shared by the form and the API route
 └── scripts/signature_strokes.py
 backend/                      optional FastAPI app (see below)

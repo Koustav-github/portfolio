@@ -12,12 +12,10 @@ const METAL: Record<string, string> = {
   "/webdev": "metal-blue",
   "/ai-ml": "metal-purple",
 };
-const TRAVEL = 32; // knob travel: track(64) - padding(8) - knob(24)
 
 export default function Loader() {
   const [done, setDone] = useState(false);
   const [reduced, setReduced] = useState(false);
-  const [on, setOn] = useState(false);
   const [signed, setSigned] = useState(false);
   const played = useRef(false); // the intro actually played (not skipped as already seen)
   const metal = METAL[usePathname()] ?? "";
@@ -55,7 +53,6 @@ export default function Loader() {
     document.documentElement.setAttribute("data-intro", ""); // holds the page's signature back
 
     if (prefersReduced) {
-      setOn(true);
       const t = window.setTimeout(finish, 450);
       return () => {
         window.clearTimeout(t);
@@ -72,11 +69,10 @@ export default function Loader() {
     };
   }, [finish]);
 
-  // signature written: flip the switch on, leave it a beat, lift the curtain
+  // signature written: lift the curtain
   useEffect(() => {
     if (!signed) return;
-    setOn(true);
-    const close = window.setTimeout(finish, 650);
+    const close = window.setTimeout(finish, 200);
     return () => window.clearTimeout(close);
   }, [signed, finish]);
 
@@ -116,42 +112,6 @@ export default function Loader() {
               >
                 <Signature className="text-6xl" onWritten={() => setSigned(true)} />
               </motion.p>
-            </div>
-
-            {/* toggle — flips on, then the curtain lifts */}
-            <div className="mt-8 flex items-center gap-3">
-              <span
-                className="text-xs transition-colors duration-300"
-                style={{ color: on ? "var(--fg-faint)" : "var(--fg-mute)" }}
-              >
-                off
-              </span>
-
-              <div
-                className="relative flex h-8 w-16 items-center rounded-full border border-line-strong p-1"
-                style={{
-                  background: on ? "var(--fg)" : "transparent",
-                  transition: "background 0.45s ease",
-                }}
-              >
-                <span
-                  className="block h-6 w-6 rounded-full"
-                  style={{
-                    background: on ? "var(--bg)" : "var(--fg-mute)",
-                    transform: on ? `translateX(${TRAVEL}px)` : "translateX(0)",
-                    transition: reduced
-                      ? "none"
-                      : "transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.45s ease",
-                  }}
-                />
-              </div>
-
-              <span
-                className="text-xs transition-colors duration-300"
-                style={{ color: on ? "var(--fg)" : "var(--fg-faint)" }}
-              >
-                on
-              </span>
             </div>
           </div>
         </motion.div>
