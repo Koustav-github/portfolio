@@ -26,7 +26,7 @@ const config: Config = {
       },
       fontFamily: {
         display: ["Bricolage Grotesque", "system-ui", "sans-serif"],
-        sans: ["IBM Plex Sans", "system-ui", "sans-serif"],
+        sans: ["Geist", "system-ui", "sans-serif"],
         mono: ["IBM Plex Mono", "ui-monospace", "monospace"],
       },
       maxWidth: {
