@@ -7,11 +7,11 @@ import { GUEST_LIMITS } from "@/lib/guest";
 
 /**
  * Easter egg. Tap any signature on the site three times (or type "sign", or
- * follow the hint by the name on the home page: HeroSignature.tsx) and
- * the visitor gets the pen: a dark sheet with the name written on it and room
- * to sign next to it in the same metallic ink. Their autograph gets an
- * underline and a word back. It stays in the browser unless they write their
- * name and send it (app/api/sign).
+ * follow the hint that sometimes shows by the name on the home page:
+ * HeroSignature.tsx) and the visitor gets the pen: a dark sheet with the name
+ * written on it and room to sign next to it in the same metallic ink. Their
+ * autograph gets an underline and a word back. It stays in the browser unless
+ * they write their name and send it (app/api/sign).
  */
 
 const TAPS = 3;

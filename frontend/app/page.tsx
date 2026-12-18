@@ -123,7 +123,7 @@ export default function HomePage() {
 
             <motion.p
               variants={fadeUp}
-              className="mt-14 max-w-2xl text-balance text-lg leading-relaxed text-fg-mute sm:text-xl md:mt-8"
+              className="mt-8 max-w-2xl text-balance text-lg leading-relaxed text-fg-mute sm:text-xl"
             >
               I train and ship{" "}
               <Link href="/ai-ml" className="text-fg underline decoration-ai decoration-2 underline-offset-4 transition-colors hover:text-ai">
