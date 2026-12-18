@@ -106,7 +106,7 @@ export default function AiMlPage() {
               <motion.h1 variants={fadeUp}>
                 <Signature
                   text={"Artificial Intelligence /\nMachine Learning"}
-                  className="text-[clamp(2.6rem,6.5vw,4.25rem)] [&_.signature-line]:mx-auto [&_.signature-pen]:mx-auto"
+                  className="text-[clamp(2.6rem,6.5vw,4.25rem)] [&_.signature-line]:mx-auto [&_.signature-pen]:mx-auto [--underline-drop:-0.09em]"
                 />
               </motion.h1>
               <motion.p variants={fadeUp} className="mx-auto mt-7 max-w-lg text-pretty leading-relaxed text-fg-mute">

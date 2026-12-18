@@ -205,8 +205,8 @@ html[data-intro-seen] [data-intro-curtain] { display: none; }
   animation: settle 0.3s ease forwards;
 }
 @keyframes settle { to { opacity: 1; } }
-/* --underline-drop moves the underline down (more negative) for a title
-   whose letters sit low */
+/* --underline-drop sets the underline's offset from the bottom of the title;
+   the page titles set it in em so it sits 0.11em below their baseline */
 .signature-stroke {
   position: absolute;
   left: 3%;

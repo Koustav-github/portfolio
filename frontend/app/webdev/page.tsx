@@ -65,7 +65,7 @@ export default function WebDevPage() {
 
             <div className="mt-10 text-center">
               <motion.h1 variants={fadeUp}>
-                <Signature text="Web Development" className="text-[clamp(3.5rem,9vw,5rem)]" />
+                <Signature text="Web Development" className="text-[clamp(3.5rem,9vw,5rem)] [--underline-drop:-0.1em]" />
               </motion.h1>
               <motion.p variants={fadeUp} className="mx-auto mt-7 max-w-lg text-pretty leading-relaxed text-fg-mute">
                 I build web apps end to end: Next.js and TypeScript in the browser,
