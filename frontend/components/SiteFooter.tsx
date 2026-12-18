@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Mail, Linkedin, Github } from "lucide-react";
-import { CV, EMAIL, GITHUB, LINKEDIN, X_PROFILE } from "@/lib/site";
+import { Linkedin, Github } from "lucide-react";
+import { CV, GITHUB, LINKEDIN, X_PROFILE } from "@/lib/site";
 
 function XIcon({ size = 15 }: { size?: number }) {
   return (
@@ -11,7 +11,6 @@ function XIcon({ size = 15 }: { size?: number }) {
 }
 
 const socials = [
-  { label: "Email", href: `mailto:${EMAIL}`, icon: Mail },
   { label: "Github", href: GITHUB, icon: Github },
   { label: "LinkedIn", href: LINKEDIN, icon: Linkedin },
   { label: "X", href: X_PROFILE, icon: XIcon },
@@ -39,7 +38,7 @@ export default function SiteFooter() {
               <a
                 key={label}
                 href={href}
-                target={href.startsWith("mailto") ? undefined : "_blank"}
+                target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
                 className="grid h-10 w-10 place-items-center rounded-[3px] border border-line text-fg-mute transition-colors hover:border-fg hover:text-fg"

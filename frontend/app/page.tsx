@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Mail, Linkedin, GitPullRequest, Star, Github, Briefcase, FileText } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Linkedin, GitPullRequest, Star, Github, Briefcase, FileText } from "lucide-react";
 import Reveal, { fadeUp, stagger } from "@/components/Reveal";
 import FlipText from "@/components/FlipText";
 import StackCard from "@/components/StackCard";
@@ -10,7 +10,7 @@ import ParallaxPortrait from "@/components/ParallaxPortrait";
 import WorkspaceBackdrop from "@/components/WorkspaceBackdrop";
 import EnquiryForm from "@/components/EnquiryForm";
 import Signature from "@/components/Signature";
-import { CV, EMAIL, GITHUB, LINKEDIN, MERGED_PRS, WRITEUP, X_PROFILE } from "@/lib/site";
+import { CV, GITHUB, LINKEDIN, MERGED_PRS, WRITEUP, X_PROFILE } from "@/lib/site";
 
 function XIcon({ size = 15 }: { size?: number }) {
   return (
@@ -105,7 +105,6 @@ const openSource = [
 
 const contacts = [
   { label: "CV", value: "PDF, one page", href: CV, icon: FileText },
-  { label: "Email", value: EMAIL, href: `mailto:${EMAIL}`, icon: Mail },
   { label: "GitHub", value: "Koustav Manna", href: GITHUB, icon: Github },
   { label: "LinkedIn", value: "Koustav Manna", href: LINKEDIN, icon: Linkedin },
   { label: "X", value: "Koustav Manna", href: X_PROFILE, icon: XIcon },
@@ -145,9 +144,6 @@ export default function HomePage() {
               </Link>
               <a href={CV} target="_blank" className="btn btn-ghost">
                 <FlipText label="CV" light="var(--fg)" />
-              </a>
-              <a href={`mailto:${EMAIL}`} className="btn btn-ghost">
-                <FlipText label="Email me" light="var(--fg)" />
               </a>
             </motion.div>
           </motion.div>
@@ -364,11 +360,12 @@ export default function HomePage() {
             <motion.div variants={fadeUp}>
               <h2 className="heading">Contact</h2>
               <p className="mt-4 max-w-md text-lg leading-relaxed text-fg">
-                I&apos;m looking for a machine learning internship for summer 2027.
+                I&apos;m looking for a machine learning internship for summer 2027,
+                and I&apos;m open to freelance work.
               </p>
               <p className="mt-5 max-w-md leading-relaxed text-fg-mute">
-                The form comes straight to my inbox, or you can write to me on any
-                of these.
+                For either one, DM me on LinkedIn or X, or use the form. It comes
+                straight to my inbox.
               </p>
             </motion.div>
 
@@ -379,9 +376,9 @@ export default function HomePage() {
                   <a
                     key={c.label}
                     href={c.href}
-                    target={c.href.startsWith("mailto") ? undefined : "_blank"}
+                    target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center gap-4 border-b border-line py-5 transition-colors hover:bg-surface"
+                    className="group flex items-center gap-4 border-b border-line px-4 py-5 transition-colors hover:bg-surface"
                   >
                     <Icon size={18} className="text-fg-faint transition-colors group-hover:text-fg" />
                     <div className="min-w-0 flex-1">

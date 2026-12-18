@@ -8,18 +8,13 @@ import { Menu, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { clsx } from "clsx";
 import FlipText from "./FlipText";
-import { CV, EMAIL } from "@/lib/site";
+import { CV } from "@/lib/site";
 
 const links = [
   { href: "/", label: "Index", color: "var(--fg-faint)" },
   { href: "/ai-ml", label: "AI/ML", color: "var(--ai)" },
   { href: "/webdev", label: "WebDev", color: "var(--web)" },
   { href: "/others", label: "Others", color: "var(--chain)" },
-];
-
-const actions = [
-  { href: CV, label: "CV", target: "_blank" },
-  { href: `mailto:${EMAIL}`, label: "Email", target: undefined },
 ];
 
 export default function Navbar() {
@@ -86,17 +81,15 @@ export default function Navbar() {
               );
             })}
             <li aria-hidden className="mx-2 h-5 w-px bg-line-strong" />
-            {actions.map((a) => (
-              <li key={a.label}>
-                <a
-                  href={a.href}
-                  target={a.target}
-                  className="flex items-center rounded-xl px-3.5 py-2 font-mono text-[13px] text-fg-mute transition-colors hover:text-fg"
-                >
-                  <FlipText label={a.label} />
-                </a>
-              </li>
-            ))}
+            <li>
+              <a
+                href={CV}
+                target="_blank"
+                className="flex items-center rounded-xl px-3.5 py-2 font-mono text-[13px] text-fg-mute transition-colors hover:text-fg"
+              >
+                <FlipText label="CV" />
+              </a>
+            </li>
           </ul>
 
           <button
@@ -133,17 +126,15 @@ export default function Navbar() {
                 </li>
               );
             })}
-            {actions.map((a) => (
-              <li key={a.label}>
-                <a
-                  href={a.href}
-                  target={a.target}
-                  className="flex items-center rounded-xl px-3 py-3 font-mono text-sm text-fg-mute transition-colors hover:text-fg"
-                >
-                  {a.label}
-                </a>
-              </li>
-            ))}
+            <li>
+              <a
+                href={CV}
+                target="_blank"
+                className="flex items-center rounded-xl px-3 py-3 font-mono text-sm text-fg-mute transition-colors hover:text-fg"
+              >
+                CV
+              </a>
+            </li>
           </ul>
         </div>
       </div>
