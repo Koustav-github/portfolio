@@ -26,8 +26,9 @@ const config: Config = {
       },
       fontFamily: {
         display: ["Arapey", "Georgia", "serif"],
-        sans: ["Geist", "system-ui", "sans-serif"],
-        mono: ["IBM Plex Mono", "ui-monospace", "monospace"],
+        sans: ["Arapey", "Georgia", "serif"],
+        mono: ["Arapey", "Georgia", "serif"],
+        code: ["IBM Plex Mono", "ui-monospace", "monospace"],
       },
       maxWidth: {
         shell: "1180px",

@@ -77,7 +77,7 @@ export default function CodeBlock({
 
       {/* code */}
       <div className="overflow-auto p-4" style={maxHeight ? { maxHeight } : undefined}>
-        <pre className="font-mono text-[12.5px] leading-relaxed">
+        <pre className="font-code text-[12.5px] leading-relaxed">
           <code>
             {lines.map((line, i) => (
               <div key={i} className="group flex">
