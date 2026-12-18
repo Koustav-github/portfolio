@@ -23,7 +23,6 @@ export default function SiteFooter() {
       <div className="mx-auto max-w-shell wrap-gutter py-12">
         <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="mb-3 text-sm text-fg-mute">Looking for a machine learning internship for summer 2027</p>
             <div className="flex flex-wrap gap-x-7 gap-y-2 font-display text-2xl text-fg">
               <Link href="/#contact" className="underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-fg">
                 Send me a message
@@ -51,7 +50,7 @@ export default function SiteFooter() {
 
         <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 text-xs text-fg-faint sm:flex-row sm:items-center sm:justify-between">
           <span>© {year} Koustav Manna, Jadavpur University</span>
-          <span>I also take freelance work in machine learning, web development and MLOps.</span>
+          <span>I take freelance work in machine learning, web development and MLOps.</span>
         </div>
       </div>
     </footer>
