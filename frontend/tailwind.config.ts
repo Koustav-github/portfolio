@@ -25,7 +25,7 @@ const config: Config = {
         ai: "var(--ai)",
       },
       fontFamily: {
-        display: ["Bricolage Grotesque", "system-ui", "sans-serif"],
+        display: ["Arapey", "Georgia", "serif"],
         sans: ["Geist", "system-ui", "sans-serif"],
         mono: ["IBM Plex Mono", "ui-monospace", "monospace"],
       },
