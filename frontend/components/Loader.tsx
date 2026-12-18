@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
+import Signature from "./Signature";
 
 const WORDS = ["webdev", "mlops", "ai/ml"];
 const TRAVEL = 32; // knob travel: track(64) - padding(8) - knob(24)
@@ -89,9 +90,8 @@ export default function Loader() {
                 initial={{ y: "110%" }}
                 animate={{ y: 0 }}
                 transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-                className="gilded !ml-0 text-3xl"
               >
-                Koustav Manna
+                <Signature className="text-6xl" />
               </motion.p>
             </div>
 

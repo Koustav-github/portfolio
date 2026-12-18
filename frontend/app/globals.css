@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,800&family=Herr+Von+Muellerhoff&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -93,6 +93,34 @@ body {
   background-clip: text;
 }
 .heading { font-size: clamp(2.5rem, 5.5vw, 4rem); }
+
+/* the name, signed: see components/Signature.tsx */
+.signature {
+  display: block;
+  width: fit-content;
+  margin-left: -0.1em;
+  padding: 0.08em 0.35em 0.12em 0.1em; /* room for the flourishes */
+  font-family: 'Herr Von Muellerhoff', cursive;
+  white-space: nowrap;
+  font-weight: 400;
+  line-height: 1.05;
+  color: transparent;
+  background: linear-gradient(105deg, #fff3c4 0%, #f2cc60 28%, #c8901f 58%, #f6dc8b 80%, #c08a1e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.signature-stroke {
+  position: absolute;
+  left: 3%;
+  bottom: 6%;
+  width: 95%;
+  height: auto;
+  animation: sign 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.5s both;
+}
+@keyframes sign {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
 .subheading {
   font-size: 1.625rem;
   font-weight: 700;

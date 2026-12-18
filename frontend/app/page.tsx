@@ -9,6 +9,7 @@ import StackCard from "@/components/StackCard";
 import ParallaxPortrait from "@/components/ParallaxPortrait";
 import WorkspaceBackdrop from "@/components/WorkspaceBackdrop";
 import EnquiryForm from "@/components/EnquiryForm";
+import Signature from "@/components/Signature";
 
 function XIcon({ size = 15 }: { size?: number }) {
   return (
@@ -120,13 +121,8 @@ export default function HomePage() {
         <WorkspaceBackdrop />
         <div className="relative z-10 mx-auto max-w-shell wrap-gutter pb-20 pt-36 sm:pt-44">
           <motion.div variants={stagger(0.09, 0.05)} initial="hidden" animate="show">
-            <motion.h1
-              variants={fadeUp}
-              className="gilded text-[clamp(4rem,11vw,8.5rem)] !leading-[0.98]"
-            >
-              Koustav
-              <br />
-              Manna
+            <motion.h1 variants={fadeUp}>
+              <Signature className="text-[clamp(4.25rem,22vw,11rem)]" />
             </motion.h1>
 
             <motion.p
