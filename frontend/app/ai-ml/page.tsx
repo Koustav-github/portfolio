@@ -17,13 +17,6 @@ const accentVars = {
   ["--accent" as string]: "#9a86e6",
   ["--accent-soft" as string]: "rgba(154,134,230,0.12)",
   ["--accent-line" as string]: "rgba(154,134,230,0.34)",
-  ["--metal-1" as string]: "#efe9ff",
-  ["--metal-2" as string]: "#bba9f5",
-  ["--metal-3" as string]: "#7158d6",
-  ["--metal-4" as string]: "#cdbff9",
-  ["--metal-5" as string]: "#6a52c9",
-  ["--metal" as string]:
-    "linear-gradient(105deg, var(--metal-1) 0%, var(--metal-2) 28%, var(--metal-3) 58%, var(--metal-4) 80%, var(--metal-5) 100%)",
 };
 
 const conceptsBar = [
@@ -122,7 +115,7 @@ for images, labels in train_loader:
 
 export default function AiMlPage() {
   return (
-    <div className="relative" style={accentVars}>
+    <div className="relative metal-purple" style={accentVars}>
       {/* ── Hero ──────────────────────────────────────────── */}
       <section className="relative overflow-hidden border-b border-line">
         <div className="bg-grid pointer-events-none absolute inset-0 opacity-50" />

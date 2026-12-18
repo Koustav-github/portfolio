@@ -114,7 +114,7 @@ const contacts = [
 /* ── Page ─────────────────────────────────────────────────── */
 export default function HomePage() {
   return (
-    <div className="relative">
+    <div className="relative metal-silver">
       {/* ── Hero ──────────────────────────────────────────── */}
       <section className="relative overflow-hidden">
         <div className="bg-grid pointer-events-none absolute inset-0 opacity-60" />

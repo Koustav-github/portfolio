@@ -2,16 +2,24 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import Signature from "./Signature";
 
 const WORDS = ["webdev", "mlops", "ai/ml"];
+// the signature takes the colour of the page it opens on (Others stays gold)
+const METAL: Record<string, string> = {
+  "/": "metal-silver",
+  "/webdev": "metal-blue",
+  "/ai-ml": "metal-purple",
+};
 const TRAVEL = 32; // knob travel: track(64) - padding(8) - knob(24)
 
 export default function Loader() {
   const [done, setDone] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [on, setOn] = useState(false);
+  const metal = METAL[usePathname()] ?? "";
 
   const finish = useCallback(() => {
     setDone(true);
@@ -68,7 +76,7 @@ export default function Loader() {
       {!done && (
         <motion.div
           key="loader"
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-bg"
+          className={`${metal} fixed inset-0 z-[100] flex flex-col items-center justify-center bg-bg`}
           initial={{ opacity: 1 }}
           exit={reduced ? { opacity: 0 } : { y: "-100%" }}
           transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}

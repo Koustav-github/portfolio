@@ -29,16 +29,15 @@
   --chain2: #5fb98c;
   --ai:     #9a86e6;
 
-  /* per-page accent — overridden inline on domain routes */
-  /* metallic lettering (headings, signature): gold by default, a page can
-     swap the five stops for its own colour */
+  /* metallic lettering (headings, signature): gold by default; a page
+     switches it with one of the .metal-* classes below */
   --metal-1: #fff3c4;
   --metal-2: #f2cc60;
   --metal-3: #c8901f;
   --metal-4: #f6dc8b;
   --metal-5: #c08a1e;
-  --metal: linear-gradient(105deg, var(--metal-1) 0%, var(--metal-2) 28%, var(--metal-3) 58%, var(--metal-4) 80%, var(--metal-5) 100%);
 
+  /* per-page accent — overridden inline on domain routes */
   --accent:      #ededea;
   --accent-soft: rgba(237, 237, 234, 0.10);
   --accent-line: rgba(237, 237, 234, 0.28);
@@ -85,6 +84,36 @@ body {
   text-wrap: balance;
 }
 /* gold italic lettering: the name and the section headings */
+/* metallic palettes. --metal is redeclared wherever the stops change,
+   because a custom property resolves its var()s where it is declared */
+.metal-silver {
+  --metal-1: #ffffff;
+  --metal-2: #d5dae1;
+  --metal-3: #868e99;
+  --metal-4: #eef1f5;
+  --metal-5: #7b838e;
+}
+.metal-blue {
+  --metal-1: #e3f4ff;
+  --metal-2: #8fcaf0;
+  --metal-3: #3d86bd;
+  --metal-4: #a9dbf7;
+  --metal-5: #3b7fb3;
+}
+.metal-purple {
+  --metal-1: #efe9ff;
+  --metal-2: #bba9f5;
+  --metal-3: #7158d6;
+  --metal-4: #cdbff9;
+  --metal-5: #6a52c9;
+}
+:root,
+.metal-silver,
+.metal-blue,
+.metal-purple {
+  --metal: linear-gradient(105deg, var(--metal-1) 0%, var(--metal-2) 28%, var(--metal-3) 58%, var(--metal-4) 80%, var(--metal-5) 100%);
+}
+
 .gilded,
 .heading {
   font-family: 'Playfair Display', Georgia, serif;

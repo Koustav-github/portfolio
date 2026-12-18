@@ -17,13 +17,6 @@ const accentVars = {
   ["--accent" as string]: "#5ea9d6",
   ["--accent-soft" as string]: "rgba(94,169,214,0.12)",
   ["--accent-line" as string]: "rgba(94,169,214,0.32)",
-  ["--metal-1" as string]: "#e3f4ff",
-  ["--metal-2" as string]: "#8fcaf0",
-  ["--metal-3" as string]: "#3d86bd",
-  ["--metal-4" as string]: "#a9dbf7",
-  ["--metal-5" as string]: "#3b7fb3",
-  ["--metal" as string]:
-    "linear-gradient(105deg, var(--metal-1) 0%, var(--metal-2) 28%, var(--metal-3) 58%, var(--metal-4) 80%, var(--metal-5) 100%)",
 };
 
 const stack = [
@@ -76,7 +69,7 @@ export async function createProject(formData: FormData) {
 
 export default function WebDevPage() {
   return (
-    <div className="relative" style={accentVars}>
+    <div className="relative metal-blue" style={accentVars}>
       {/* ── Hero ──────────────────────────────────────────── */}
       <section className="relative overflow-hidden border-b border-line">
         <div className="bg-grid pointer-events-none absolute inset-0 opacity-50" />
