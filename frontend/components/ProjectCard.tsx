@@ -1,32 +1,27 @@
 "use client";
 
 import { ExternalLink, Github } from "lucide-react";
-import FlipText from "./FlipText";
 
 interface ProjectCardProps {
-  index: number;
   title: string;
   description: string;
   tags: string[];
   github?: string;
   live?: string;
-  featured?: boolean;
   /** optional screenshot shown faded in the background on hover */
   image?: string;
 }
 
 export default function ProjectCard({
-  index,
   title,
   description,
   tags,
   github,
   live,
-  featured = false,
   image,
 }: ProjectCardProps) {
   return (
-    <article className="card group relative flex h-full flex-col overflow-hidden p-6 hover:-translate-y-0.5">
+    <article className="card group relative flex h-full flex-col overflow-hidden p-6">
       {/* hover background screenshot — fades in behind the content */}
       {image && (
         <div
@@ -49,28 +44,22 @@ export default function ProjectCard({
       />
 
       <div className="relative z-10 flex flex-1 flex-col">
-        <div className="mb-3 flex items-center justify-between">
-          <span className="font-mono text-xs text-fg-faint tabular-nums">
-            {String(index).padStart(2, "0")}
-            {featured && <span className="ml-2 text-accent">★ featured</span>}
-          </span>
-          <div className="flex items-center gap-2 text-fg-faint opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+        <div className="flex items-start justify-between gap-4">
+          <h3 className="font-display text-xl text-fg">{title}</h3>
+          {/* always visible: touch and keyboard users never hover */}
+          <div className="flex shrink-0 items-center gap-3 pt-1 text-fg-mute">
             {github && (
-              <a href={github} target="_blank" rel="noopener noreferrer" aria-label="Source on GitHub" className="transition-colors hover:text-fg">
-                <Github size={15} />
+              <a href={github} target="_blank" rel="noopener noreferrer" aria-label={`${title} source on GitHub`} className="transition-colors hover:text-fg">
+                <Github size={16} />
               </a>
             )}
             {live && (
-              <a href={live} target="_blank" rel="noopener noreferrer" aria-label="Live site" className="transition-colors hover:text-fg">
-                <ExternalLink size={15} />
+              <a href={live} target="_blank" rel="noopener noreferrer" aria-label={`${title} live site`} className="transition-colors hover:text-fg">
+                <ExternalLink size={16} />
               </a>
             )}
           </div>
         </div>
-
-        <h3 className="font-display text-xl text-fg">
-          <FlipText label={title} light="var(--accent)" />
-        </h3>
 
         <p className="mt-2.5 flex-1 text-sm leading-relaxed text-fg-mute">{description}</p>
 

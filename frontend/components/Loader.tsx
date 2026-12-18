@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import Signature from "./Signature";
 
-const WORDS = ["webdev", "mlops", "ai/ml"];
 // the signature takes the colour of the page it opens on (Others stays gold)
 const METAL: Record<string, string> = {
   "/": "metal-silver",
@@ -99,8 +98,6 @@ export default function Loader() {
           exit={reduced ? { opacity: 0 } : { y: "-100%" }}
           transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
         >
-          <div className="bg-grid pointer-events-none absolute inset-0 opacity-40" />
-
           <div className="relative flex flex-col items-center">
             <motion.div
               initial={{ opacity: 0, y: 8 }}
@@ -121,19 +118,10 @@ export default function Loader() {
               </motion.p>
             </div>
 
-            <div className="mt-5 flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest2 text-fg-faint">
-              {WORDS.map((w, i) => (
-                <span key={w}>
-                  {w}
-                  {i < WORDS.length - 1 && <span className="ml-2 text-line-strong">·</span>}
-                </span>
-              ))}
-            </div>
-
             {/* toggle — flips on, then the curtain lifts */}
             <div className="mt-8 flex items-center gap-3">
               <span
-                className="font-mono text-[10px] uppercase tracking-widest2 transition-colors duration-300"
+                className="text-xs transition-colors duration-300"
                 style={{ color: on ? "var(--fg-faint)" : "var(--fg-mute)" }}
               >
                 off
@@ -159,7 +147,7 @@ export default function Loader() {
               </div>
 
               <span
-                className="font-mono text-[10px] uppercase tracking-widest2 transition-colors duration-300"
+                className="text-xs transition-colors duration-300"
                 style={{ color: on ? "var(--fg)" : "var(--fg-faint)" }}
               >
                 on

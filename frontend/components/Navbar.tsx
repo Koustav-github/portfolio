@@ -50,7 +50,7 @@ export default function Navbar() {
           </Link>
 
           {/* desktop */}
-          <ul className="focus-peek hidden items-center gap-1 md:flex">
+          <ul className="hidden items-center gap-1 md:flex">
             {links.map((l) => {
               const active = isActive(l.href);
               return (

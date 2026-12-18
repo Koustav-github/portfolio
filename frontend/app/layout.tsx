@@ -9,9 +9,9 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Koustav Manna — Software Developer",
+  title: "Koustav Manna, software developer",
   description:
-    "Koustav Manna — software developer working across three disciplines: full-stack web, AI / ML & deep learning, and systems (system design, HFT, MLOps). Open-source contributor to MLflow, DeepEval, and Stable-Baselines3. Jadavpur University.",
+    "Koustav Manna builds full-stack web apps and machine learning systems. AI/ML intern at mastyf.ai, open-source contributor to MLflow, DeepEval and Stable-Baselines3, and a student at Jadavpur University.",
   keywords: [
     "Koustav Manna",
     "Software Developer",
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Koustav Manna",
     description:
-      "Full-stack web, AI / ML, and systems — system design, HFT, and MLOps. One engineer, three disciplines.",
+      "Full-stack web apps, machine learning, and the systems and MLOps behind them.",
     type: "website",
   },
 };

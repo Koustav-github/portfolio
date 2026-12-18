@@ -1,7 +1,6 @@
 "use client";
 
-import { motion, useInView, type Variants } from "framer-motion";
-import { useRef } from "react";
+import { motion, type Variants } from "framer-motion";
 
 const easeOut = [0.22, 1, 0.36, 1] as const;
 
@@ -20,7 +19,11 @@ export const stagger = (s = 0.08, d = 0): Variants => ({
   show: { transition: { staggerChildren: s, delayChildren: d } },
 });
 
-/** Section that animates its children in on first scroll into view. */
+/**
+ * A section whose children carry the shared variants. They render in their
+ * final state: the page's motion is the hero's load sequence and the
+ * signature, not a fade on every section scrolled into view.
+ */
 export default function Reveal({
   children,
   className = "",
@@ -34,18 +37,9 @@ export default function Reveal({
   as?: "section" | "div";
   id?: string;
 }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
   const Comp = as === "div" ? motion.div : motion.section;
   return (
-    <Comp
-      ref={ref}
-      id={id}
-      variants={variants ?? stagger(0.1)}
-      initial="hidden"
-      animate={inView ? "show" : "hidden"}
-      className={className}
-    >
+    <Comp id={id} variants={variants ?? stagger(0.1)} initial={false} animate="show" className={className}>
       {children}
     </Comp>
   );

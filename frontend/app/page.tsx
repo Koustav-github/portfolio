@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Mail, Linkedin, GitPullRequest, Star, Github, Briefcase } from "lucide-react";
+import { ArrowUpRight, Mail, Linkedin, GitPullRequest, Star, Github, Briefcase } from "lucide-react";
 import Reveal, { fadeUp, stagger } from "@/components/Reveal";
 import FlipText from "@/components/FlipText";
 import StackCard from "@/components/StackCard";
@@ -22,27 +22,24 @@ function XIcon({ size = 15 }: { size?: number }) {
 /* ── Data ─────────────────────────────────────────────────── */
 const disciplines = [
   {
-    idx: "01",
     href: "/webdev",
     name: "Web Development",
     accent: "var(--web)",
-    blurb: "Full-stack applications with Next.js, TypeScript, and Node — from the interface down to the database.",
+    blurb: "Full-stack apps in Next.js, TypeScript and Node, from the interface down to the database.",
     stack: ["Next.js", "React", "TypeScript", "Node", "Postgres"],
   },
   {
-    idx: "02",
     href: "/ai-ml",
     name: "AI / ML",
     accent: "var(--ai)",
-    blurb: "Machine learning and deep learning end to end — training neural nets, fine-tuning transformers, RAG and agents.",
+    blurb: "Training neural networks, fine-tuning transformers, and building retrieval and agent systems on top of LLMs.",
     stack: ["PyTorch", "Deep Learning", "LLMs", "RAG", "Hugging Face"],
   },
   {
-    idx: "03",
     href: "/others",
     name: "Others",
     accent: "var(--chain)",
-    blurb: "The infrastructure corners — scalable system design, low-latency / HFT systems, and the MLOps that carries models to production.",
+    blurb: "System design, low-latency trading systems, and the MLOps that gets models into production.",
     stack: ["System Design", "HFT", "C++", "MLOps", "Distributed"],
   },
 ];
@@ -57,7 +54,7 @@ const internship = {
   company: "mastyf.ai",
   what: "Security gateway for AI agents' MCP tool calls",
   role: "AI/ML Intern",
-  period: "Oct 2026 — Mar 2027",
+  period: "Oct 2026 – Mar 2027",
   prs: "107 PRs merged",
   accent: "var(--chain)",
   title: "Built Protocol X, the model that screens every agent tool call",
@@ -117,7 +114,6 @@ export default function HomePage() {
     <div className="relative metal-silver">
       {/* ── Hero ──────────────────────────────────────────── */}
       <section className="relative overflow-hidden">
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-60" />
         <WorkspaceBackdrop />
         <div className="relative z-10 mx-auto max-w-shell wrap-gutter pb-20 pt-36 sm:pt-44">
           <motion.div variants={stagger(0.09, 0.05)} initial="hidden" animate="show">
@@ -129,25 +125,24 @@ export default function HomePage() {
               variants={fadeUp}
               className="mt-8 max-w-2xl text-balance text-lg leading-relaxed text-fg-mute sm:text-xl"
             >
-              I build software across three disciplines —{" "}
+              I build{" "}
               <Link href="/webdev" className="text-fg underline decoration-web decoration-2 underline-offset-4 transition-colors hover:text-web">
-                Full-Stack WebDev
+                full-stack web apps
               </Link>
-              ,{" "}
+              , train{" "}
               <Link href="/ai-ml" className="text-fg underline decoration-ai decoration-2 underline-offset-4 transition-colors hover:text-ai">
-                AI &amp; Machine Learning
+                machine learning models
               </Link>
-              , and{" "}
+              , and design the{" "}
               <Link href="/others" className="text-fg underline decoration-chain decoration-2 underline-offset-4 transition-colors hover:text-chain">
-                System Design
-              </Link>
-              .
+                systems
+              </Link>{" "}
+              that run them.
             </motion.p>
 
             <motion.div variants={fadeUp} className="mt-10 flex flex-wrap items-center gap-3">
               <a href="#index" className="btn btn-solid">
-                <FlipText label="Browse the work" light="#0a0a0b" />
-                <ArrowRight size={15} />
+                <FlipText label="See the work" light="#0a0a0b" />
               </a>
               <a href="#contact" className="btn btn-ghost">
                 <FlipText label="Start a project" light="var(--fg)" />
@@ -165,36 +160,21 @@ export default function HomePage() {
           <motion.div variants={fadeUp} className="ml-auto max-w-xl">
             <h2 className="heading">About</h2>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-fg">
-              An Undergrad who builds software. Working where
-              the Web Development and AI overlap.
+              I&apos;m a junior at Jadavpur University, and most of my work sits
+              where web development and AI overlap.
             </p>
             <div className="mt-6 space-y-4 text-pretty leading-relaxed text-fg-mute">
               <p>
-                I&apos;m a Junior at Jadavpur University, my
-                work lives in code. I write, ship
-                production web apps with Next.js and FastAPI, and design Agentic AI systems with
-                LangGraph and RAG and Design System Architecture.
+                I build web apps with Next.js and FastAPI, and AI agents with
+                LangGraph and retrieval. Right now I&apos;m an AI/ML intern at
+                mastyf.ai, where I trained the model that screens AI agents&apos;
+                tool calls.
               </p>
               <p>
-                The Engineering background is the through-line: I approach problems
-                with systems thinking and reason from first principles, whether the
-                target is a gas-optimized contract or a retrieval pipeline.
+                Outside work I fix bugs in the open-source ML libraries I use, among
+                them MLflow, DeepEval and Stable-Baselines3.
               </p>
             </div>
-
-            <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-5">
-              {[
-                { n: "3", l: "Disciplines" },
-                { n: "50+", l: "OSS Merged" },
-                { n: "10+", l: "Projects" },
-                { n: "18+", l: "Tools" },
-              ].map((s) => (
-                <div key={s.l}>
-                  <dt className="font-display text-3xl text-fg">{s.n}</dt>
-                  <dd className="mt-1 text-sm text-fg-mute">{s.l}</dd>
-                </div>
-              ))}
-            </dl>
           </motion.div>
         </Reveal>
       </section>
@@ -207,19 +187,15 @@ export default function HomePage() {
 
         {/* internship */}
         <motion.h3 variants={fadeUp} className="subheading mb-5">Internship</motion.h3>
-        <div className="focus-peek mb-14 border-t border-line">
+        <div className="mb-14 border-t border-line">
           <motion.div variants={fadeUp} style={{ ["--accent" as string]: internship.accent }}>
             <a
               href={internship.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative grid grid-cols-[auto_1fr] items-start gap-x-5 gap-y-4 border-b border-line py-7 transition-colors sm:grid-cols-[5rem_minmax(0,15rem)_1fr_auto] sm:items-center sm:gap-x-8"
+              className="group relative grid grid-cols-1 items-start gap-x-5 gap-y-4 border-b border-line py-7 transition-colors sm:grid-cols-[minmax(0,15rem)_1fr_auto] sm:items-center sm:gap-x-8 sm:pl-5"
             >
               <span className="pointer-events-none absolute left-0 top-0 h-full w-0.5 origin-top scale-y-0 bg-accent transition-transform duration-300 ease-out group-hover:scale-y-100" />
-
-              <span className="font-mono text-sm text-fg-faint tabular-nums transition-colors group-hover:text-accent sm:pl-2">
-                01
-              </span>
 
               {/* company identity */}
               <div className="min-w-0">
@@ -241,7 +217,7 @@ export default function HomePage() {
               </div>
 
               {/* the role */}
-              <div className="col-span-2 sm:col-span-1">
+              <div>
                 <div className="text-sm font-medium text-fg-mute">
                   {internship.role}
                 </div>
@@ -316,30 +292,24 @@ export default function HomePage() {
         </div>
       </Reveal>
 
-{/* ── Index (signature) ─────────────────────────────── */}
+      {/* ── Disciplines ───────────────────────────────────── */}
       <Reveal id="index" className="mx-auto max-w-shell wrap-gutter py-20">
-        <motion.div variants={fadeUp} className="mb-10 flex items-baseline justify-between gap-4">
-          <h2 className="heading">Disciplines</h2>
-        </motion.div>
+        <motion.h2 variants={fadeUp} className="heading mb-10">Disciplines</motion.h2>
 
         <div className="focus-peek border-t border-line">
           {disciplines.map((d) => (
             <motion.div key={d.href} variants={fadeUp} style={{ ["--accent" as string]: d.accent }}>
               <Link
                 href={d.href}
-                className="group relative grid grid-cols-[auto_1fr_auto] items-center gap-x-5 gap-y-3 border-b border-line py-7 transition-colors sm:grid-cols-[5rem_minmax(0,14rem)_1fr_auto] sm:gap-x-8"
+                className="group relative grid grid-cols-1 items-center gap-x-5 gap-y-3 border-b border-line py-7 transition-colors sm:grid-cols-[minmax(0,14rem)_1fr_auto] sm:gap-x-8 sm:pl-5"
               >
                 <span className="pointer-events-none absolute left-0 top-0 h-full w-0.5 origin-top scale-y-0 bg-accent transition-transform duration-300 ease-out group-hover:scale-y-100" />
-
-                <span className="font-mono text-sm text-fg-faint tabular-nums transition-colors group-hover:text-accent sm:pl-2">
-                  {d.idx}
-                </span>
 
                 <h3 className="font-display text-3xl text-fg sm:text-4xl">
                   <FlipText label={d.name} light={d.accent} />
                 </h3>
 
-                <p className="col-span-2 max-w-md text-sm leading-relaxed text-fg-mute sm:col-span-1 sm:max-w-none">
+                <p className="max-w-md text-sm leading-relaxed text-fg-mute sm:max-w-none">
                   {d.blurb}
                   <span className="mt-3 flex flex-wrap gap-1.5">
                     {d.stack.map((s) => (
@@ -375,18 +345,17 @@ export default function HomePage() {
           <div>
             <motion.div variants={fadeUp}>
               <h2 className="heading">Freelance &amp; contact</h2>
-              <p className="mt-4 max-w-xl text-lg leading-relaxed text-fg">
-                Have something to build?
+              <p className="mt-4 max-w-md text-lg leading-relaxed text-fg">
+                I take freelance work in web development, AI/ML, system design and
+                MLOps, and I&apos;m open to internships and collaborations.
               </p>
               <p className="mt-5 max-w-md leading-relaxed text-fg-mute">
-                I&apos;m open to freelance work in full-stack web development, AI / ML, and
-                system design and MLOps. Fill in the form with a few details about your
-                project and it comes straight to my inbox. I&apos;m also open to internships
-                and collaborations.
+                Tell me about the project in the form and it comes straight to my
+                inbox, or write to me on any of these.
               </p>
             </motion.div>
 
-            <motion.div variants={fadeUp} className="focus-peek mt-10 border-t border-line">
+            <motion.div variants={fadeUp} className="mt-10 border-t border-line">
               {contacts.map((c) => {
                 const Icon = c.icon;
                 return (
@@ -400,9 +369,7 @@ export default function HomePage() {
                     <Icon size={18} className="text-fg-faint transition-colors group-hover:text-fg" />
                     <div className="min-w-0 flex-1">
                       <div className="mb-0.5 text-sm text-fg">{c.label}</div>
-                      <div className="font-mono text-sm text-fg-mute">
-                        <FlipText label={c.value} light="var(--fg)" />
-                      </div>
+                      <div className="truncate text-sm text-fg-mute">{c.value}</div>
                     </div>
                     <ArrowUpRight size={16} className="text-fg-faint transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-fg" />
                   </a>

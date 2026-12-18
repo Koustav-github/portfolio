@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { ENQUIRY_FIELDS, ENQUIRY_LIMITS } from "@/lib/enquiry";
 
 const EMAIL = "koustav.2005.manna@gmail.com";
@@ -112,7 +112,6 @@ export default function EnquiryForm() {
       <div className="mt-6">
         <button type="submit" disabled={status === "sending"} className="btn btn-solid disabled:opacity-60">
           {status === "sending" ? "Sending…" : "Send enquiry"}
-          <ArrowRight size={15} aria-hidden />
         </button>
         <p role="alert" className="mt-4 text-sm leading-relaxed text-fg empty:hidden">
           {error && (

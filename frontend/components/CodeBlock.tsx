@@ -70,7 +70,7 @@ export default function CodeBlock({
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--accent)" }} />
           <span className="font-mono text-xs text-fg">{filename}</span>
         </div>
-        <span className="ml-auto px-4 font-mono text-[11px] uppercase tracking-widest text-fg-faint">
+        <span className="ml-auto px-4 text-xs text-fg-faint">
           {label}
         </span>
       </div>
