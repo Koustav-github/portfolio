@@ -113,11 +113,11 @@ export default function OthersPage() {
               </Link>
             </motion.div>
 
-            <div className="mt-10">
+            <div className="mt-10 text-center">
               <motion.h1 variants={fadeUp}>
-                <Signature text="Others" className="text-[clamp(3.5rem,9vw,5rem)]" />
+                <Signature text="Others" className="text-[clamp(3.5rem,9vw,5rem)] [--underline-drop:-18%]" />
               </motion.h1>
-              <motion.p variants={fadeUp} className="mt-7 max-w-lg text-pretty leading-relaxed text-fg-mute">
+              <motion.p variants={fadeUp} className="mx-auto mt-7 max-w-lg text-pretty leading-relaxed text-fg-mute">
                 Everything else I work on: system design, low-latency trading
                 systems, and the MLOps that takes a model from a notebook to
                 production and keeps it working there.

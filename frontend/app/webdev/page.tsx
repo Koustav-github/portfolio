@@ -63,11 +63,11 @@ export default function WebDevPage() {
               </Link>
             </motion.div>
 
-            <div className="mt-10">
+            <div className="mt-10 text-center">
               <motion.h1 variants={fadeUp}>
                 <Signature text="Web Development" className="text-[clamp(3.5rem,9vw,5rem)]" />
               </motion.h1>
-              <motion.p variants={fadeUp} className="mt-7 max-w-lg text-pretty leading-relaxed text-fg-mute">
+              <motion.p variants={fadeUp} className="mx-auto mt-7 max-w-lg text-pretty leading-relaxed text-fg-mute">
                 I build web apps end to end: Next.js and TypeScript in the browser,
                 Node or FastAPI on the server, and Postgres underneath.
               </motion.p>
