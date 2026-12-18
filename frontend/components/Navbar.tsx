@@ -1,25 +1,26 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { motion } from "framer-motion";
 import { clsx } from "clsx";
 import FlipText from "./FlipText";
+import NavSlider from "./NavSlider";
 import { CV } from "@/lib/site";
 
 const links = [
-  { href: "/", label: "Index", color: "var(--fg-faint)" },
-  { href: "/ai-ml", label: "AI/ML", color: "var(--ai)" },
-  { href: "/webdev", label: "WebDev", color: "var(--web)" },
-  { href: "/others", label: "Others", color: "var(--chain)" },
+  { href: "/", label: "Index", color: "var(--fg-faint)", metal: "metal-silver" },
+  { href: "/ai-ml", label: "AI/ML", color: "var(--ai)", metal: "metal-purple" },
+  { href: "/webdev", label: "WebDev", color: "var(--web)", metal: "metal-blue" },
+  { href: "/others", label: "Others", color: "var(--chain)", metal: "" },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLUListElement>(null);
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -51,27 +52,16 @@ export default function Navbar() {
           </Link>
 
           {/* desktop */}
-          <ul className="hidden items-center gap-1 md:flex">
+          <ul ref={menu} className="relative hidden items-center gap-1 md:flex">
+            <NavSlider list={menu} current={links.find((l) => isActive(l.href))?.href} />
             {links.map((l) => {
               const active = isActive(l.href);
               return (
-                <li key={l.href} className="relative">
-                  {active && (
-                    <motion.span
-                      layoutId="nav-jumper"
-                      aria-hidden
-                      className="absolute inset-0 rounded-xl"
-                      style={{
-                        background: `color-mix(in srgb, ${l.color} 16%, transparent)`,
-                        boxShadow: `inset 0 -2px 0 ${l.color}`,
-                      }}
-                      transition={{ type: "spring", stiffness: 380, damping: 32, mass: 0.7 }}
-                    />
-                  )}
+                <li key={l.href} data-metal={l.metal}>
                   <Link
                     href={l.href}
                     className={clsx(
-                      "group relative z-10 flex items-center rounded-xl px-3.5 py-2 font-mono text-[13px] transition-colors",
+                      "group relative z-10 flex items-center rounded-full px-4 py-2 font-mono text-[13px] transition-colors duration-300",
                       active ? "text-fg" : "text-fg-faint hover:text-fg-mute"
                     )}
                   >
@@ -81,11 +71,11 @@ export default function Navbar() {
               );
             })}
             <li aria-hidden className="mx-2 h-5 w-px bg-line-strong" />
-            <li>
+            <li data-metal="metal-silver">
               <a
                 href={CV}
                 target="_blank"
-                className="flex items-center rounded-xl px-3.5 py-2 font-mono text-[13px] text-fg-mute transition-colors hover:text-fg"
+                className="relative z-10 flex items-center rounded-full px-4 py-2 font-mono text-[13px] text-fg-mute transition-colors hover:text-fg"
               >
                 <FlipText label="CV" />
               </a>

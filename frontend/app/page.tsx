@@ -104,7 +104,7 @@ const openSource = [
 ];
 
 const contacts = [
-  { label: "CV", value: "PDF, one page", href: CV, icon: FileText },
+  { label: "CV", value: "Koustav Manna", href: CV, icon: FileText },
   { label: "GitHub", value: "Koustav Manna", href: GITHUB, icon: Github },
   { label: "LinkedIn", value: "Koustav Manna", href: LINKEDIN, icon: Linkedin },
   { label: "X", value: "Koustav Manna", href: X_PROFILE, icon: XIcon },
@@ -360,12 +360,11 @@ export default function HomePage() {
             <motion.div variants={fadeUp}>
               <h2 className="heading">Contact</h2>
               <p className="mt-4 max-w-md text-lg leading-relaxed text-fg">
-                I&apos;m looking for a machine learning internship for summer 2027,
-                and I&apos;m open to freelance work.
+                I&apos;m open to freelance work.
               </p>
               <p className="mt-5 max-w-md leading-relaxed text-fg-mute">
-                For either one, DM me on LinkedIn or X, or use the form. It comes
-                straight to my inbox.
+                DM me on LinkedIn or X, or use the form. It comes straight to my
+                inbox.
               </p>
             </motion.div>
 
