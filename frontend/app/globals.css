@@ -165,6 +165,34 @@ body {
   from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
   to   { -webkit-mask-position: 0 0;    mask-position: 0 0; }
 }
+/* a traced line, written by its pen strokes (see Signature.tsx) */
+.signature-pen {
+  display: block;
+  overflow: visible;
+  margin-left: 0.06em;
+}
+.signature-pen + .signature-pen { margin-top: -0.3em; }
+.pen-stroke {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0; /* no dot at a stroke's start before the pen gets there */
+  animation-name: pen;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes pen {
+  from { opacity: 1; stroke-dashoffset: 1; }
+  to   { opacity: 1; stroke-dashoffset: 0; }
+}
+.pen-settle {
+  opacity: 0;
+  animation: settle 0.3s ease forwards;
+}
+@keyframes settle { to { opacity: 1; } }
 .signature-stroke {
   position: absolute;
   left: 3%;
@@ -373,7 +401,9 @@ button:hover .flip__inner,
     scroll-behavior: auto !important;
   }
   /* show the signature already written */
-  .signature-line, .signature-stroke { animation: none !important; }
+  .signature-line, .signature-stroke, .pen-stroke, .pen-settle { animation: none !important; }
+  .pen-stroke { opacity: 1; stroke-dashoffset: 0; }
+  .pen-settle { opacity: 1; }
 }
 
 /* ── Code syntax (muted, paper-on-ink editor) ────────────── */

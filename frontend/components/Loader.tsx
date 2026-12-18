@@ -19,6 +19,7 @@ export default function Loader() {
   const [done, setDone] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [on, setOn] = useState(false);
+  const [signed, setSigned] = useState(false);
   const metal = METAL[usePathname()] ?? "";
 
   const finish = useCallback(() => {
@@ -61,16 +62,22 @@ export default function Loader() {
       };
     }
 
-    // let the signature write itself, flip the switch on, then leave the
-    // toggle fully visible for a beat before lifting the curtain.
-    const flip = window.setTimeout(() => setOn(true), 1900);
-    const close = window.setTimeout(finish, 2500);
+    // the curtain lifts once the signature is written (below); this is the
+    // backstop in case that never comes
+    const close = window.setTimeout(finish, 6000);
     return () => {
-      window.clearTimeout(flip);
       window.clearTimeout(close);
       document.body.style.overflow = "";
     };
   }, [finish]);
+
+  // signature written: flip the switch on, leave it a beat, lift the curtain
+  useEffect(() => {
+    if (!signed) return;
+    setOn(true);
+    const close = window.setTimeout(finish, 650);
+    return () => window.clearTimeout(close);
+  }, [signed, finish]);
 
   return (
     // once the curtain is fully up, the page's signature writes itself again, now in view
@@ -107,7 +114,7 @@ export default function Loader() {
                 animate={{ y: 0 }}
                 transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
               >
-                <Signature className="text-6xl" />
+                <Signature className="text-6xl" onWritten={() => setSigned(true)} />
               </motion.p>
             </div>
 
