@@ -43,8 +43,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
+    // suppressHydrationWarning: the script below may add data-intro-seen before React loads
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
+        {/* intro already played in this tab: hide the loading screen before the
+            first paint, instead of flashing it until the scripts load */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{sessionStorage.getItem("km_intro")&&document.documentElement.setAttribute("data-intro-seen","")}catch(e){}',
+          }}
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>

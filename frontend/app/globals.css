@@ -165,6 +165,9 @@ body {
   from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
   to   { -webkit-mask-position: 0 0;    mask-position: 0 0; }
 }
+/* the intro already played in this tab (set by a script in the layout's head) */
+html[data-intro-seen] [data-intro-curtain] { display: none; }
+
 /* a traced line, written by its pen strokes (see Signature.tsx) */
 .signature-pen {
   display: block;

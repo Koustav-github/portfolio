@@ -44,9 +44,17 @@ MAX_LIFTING = 0.25  # at most this share of a line's time is spent with the pen 
 NEAR = 60  # font units: a stroke starting this close to where the last ended carries on without a lift
 
 
+# lines written faster than the default
+SECONDS = {
+    "Web Development": 2.0,
+    "Artificial Intelligence /": 1.7,
+    "Machine Learning": 1.3,
+}
+
+
 def line_seconds(text: str) -> float:
     """How long writing one line takes: longer text takes longer, within limits."""
-    return min(0.8 + 0.09 * len(text), 2.4)
+    return SECONDS.get(text, min(0.8 + 0.09 * len(text), 2.4))
 
 
 class FlattenPen(BasePen):
@@ -291,7 +299,7 @@ def build(font_path, preview_dir=None):
         t, strokes = 0.0, []
         for (pts, width), length, lift in zip(flat, lengths, lifts):
             t += lift
-            dur = max(length / speed, 0.03)
+            dur = max(length / speed, 0.015)
             d = "M" + "L".join(f"{round(px)} {round(py)}" for px, py in pts)
             strokes.append({"d": d, "w": round(float(width)), "t": round(t, 3), "s": round(dur, 3)})
             t += dur

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -20,6 +20,7 @@ export default function Loader() {
   const [reduced, setReduced] = useState(false);
   const [on, setOn] = useState(false);
   const [signed, setSigned] = useState(false);
+  const played = useRef(false); // the intro actually played (not skipped as already seen)
   const metal = METAL[usePathname()] ?? "";
 
   const finish = useCallback(() => {
@@ -50,6 +51,7 @@ export default function Loader() {
       return;
     }
 
+    played.current = true;
     document.body.style.overflow = "hidden";
     document.documentElement.setAttribute("data-intro", ""); // holds the page's signature back
 
@@ -83,6 +85,7 @@ export default function Loader() {
     // once the curtain is fully up, the page's signature writes itself again, now in view
     <AnimatePresence
       onExitComplete={() => {
+        if (!played.current) return; // skipped: the page's signature is already writing
         document.documentElement.removeAttribute("data-intro");
         window.dispatchEvent(new Event("km:intro-done"));
       }}
