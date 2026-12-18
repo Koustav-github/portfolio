@@ -25,10 +25,10 @@ export default function Signature({
       <svg aria-hidden viewBox="0 0 600 40" className="signature-stroke">
         <defs>
           <linearGradient id={gold} x1="0" x2="1">
-            <stop offset="0" stopColor="#fff3c4" />
-            <stop offset="0.3" stopColor="#f2cc60" />
-            <stop offset="0.65" stopColor="#c8901f" />
-            <stop offset="1" stopColor="#f6dc8b" />
+            <stop offset="0" style={{ stopColor: "var(--metal-1)" }} />
+            <stop offset="0.3" style={{ stopColor: "var(--metal-2)" }} />
+            <stop offset="0.65" style={{ stopColor: "var(--metal-3)" }} />
+            <stop offset="1" style={{ stopColor: "var(--metal-4)" }} />
           </linearGradient>
         </defs>
         <path fill={`url(#${gold})`} d="M2 30 C 150 14, 380 4, 598 6 C 400 9, 170 20, 6 34 Q 0 33, 2 30 Z" />

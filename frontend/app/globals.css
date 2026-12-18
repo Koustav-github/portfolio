@@ -30,6 +30,15 @@
   --ai:     #9a86e6;
 
   /* per-page accent — overridden inline on domain routes */
+  /* metallic lettering (headings, signature): gold by default, a page can
+     swap the five stops for its own colour */
+  --metal-1: #fff3c4;
+  --metal-2: #f2cc60;
+  --metal-3: #c8901f;
+  --metal-4: #f6dc8b;
+  --metal-5: #c08a1e;
+  --metal: linear-gradient(105deg, var(--metal-1) 0%, var(--metal-2) 28%, var(--metal-3) 58%, var(--metal-4) 80%, var(--metal-5) 100%);
+
   --accent:      #ededea;
   --accent-soft: rgba(237, 237, 234, 0.10);
   --accent-line: rgba(237, 237, 234, 0.28);
@@ -88,7 +97,7 @@ body {
   padding: 0 0.12em 0.16em;
   margin-left: -0.12em;
   color: transparent;
-  background: linear-gradient(105deg, #fff3c4 0%, #f2cc60 28%, #c8901f 58%, #f6dc8b 80%, #c08a1e 100%);
+  background: var(--metal);
   -webkit-background-clip: text;
   background-clip: text;
 }
@@ -105,7 +114,7 @@ body {
   font-weight: 400;
   line-height: 1.05;
   color: transparent;
-  background: linear-gradient(105deg, #fff3c4 0%, #f2cc60 28%, #c8901f 58%, #f6dc8b 80%, #c08a1e 100%);
+  background: var(--metal);
   -webkit-background-clip: text;
   background-clip: text;
 }
