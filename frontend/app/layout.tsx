@@ -37,10 +37,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description },
 };
 
-// the guest pen asks for a name only when there is a database to keep it in
-const keepsNames = Boolean(
-  process.env.SUPABASE_URL && (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY),
-);
+// the guest pen asks for a name only when there is a way to email it
+const asksName = Boolean(process.env.RESEND_API_KEY);
 
 export default function RootLayout({
   children,
@@ -73,7 +71,7 @@ export default function RootLayout({
               <SiteFooter />
             </div>
           </SmoothScroll>
-          <GuestPen keepsNames={keepsNames} />
+          <GuestPen asksName={asksName} />
         </MotionProvider>
         <Analytics />
       </body>

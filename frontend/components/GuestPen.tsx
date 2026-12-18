@@ -32,7 +32,7 @@ function coloursAt(el: Element): Vars {
   return Object.fromEntries(INHERITED.map((v) => [v, style.getPropertyValue(v).trim()]));
 }
 
-export default function GuestPen({ keepsNames }: { keepsNames: boolean }) {
+export default function GuestPen({ asksName }: { asksName: boolean }) {
   const [vars, setVars] = useState<Vars | null>(null);
   const close = useCallback(() => setVars(null), []);
 
@@ -81,7 +81,7 @@ export default function GuestPen({ keepsNames }: { keepsNames: boolean }) {
     };
   }, []);
 
-  return <AnimatePresence>{vars && <Sheet key="sheet" vars={vars} keepsNames={keepsNames} onClose={close} />}</AnimatePresence>;
+  return <AnimatePresence>{vars && <Sheet key="sheet" vars={vars} asksName={asksName} onClose={close} />}</AnimatePresence>;
 }
 
 /** A pointed pen: thin going up, thick coming down, like the signature's own. */
@@ -141,7 +141,7 @@ class Nib {
   }
 }
 
-function Sheet({ vars, keepsNames, onClose }: { vars: Vars; keepsNames: boolean; onClose: () => void }) {
+function Sheet({ vars, asksName, onClose }: { vars: Vars; asksName: boolean; onClose: () => void }) {
   const sheet = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const slot = useRef<HTMLDivElement>(null);
@@ -342,7 +342,7 @@ function Sheet({ vars, keepsNames, onClose }: { vars: Vars; keepsNames: boolean;
         You found my pen. Sign next to me.
       </p>
       <div className="pointer-events-none absolute inset-x-0 bottom-8 flex flex-wrap items-center justify-center gap-3 px-6 [&>*]:pointer-events-auto">
-        {met && keepsNames && <NameForm strokes={strokes} />}
+        {met && asksName && <NameForm strokes={strokes} />}
         {signed && (
           <button type="button" onClick={clear} className="btn btn-ghost">Start over</button>
         )}
@@ -371,9 +371,9 @@ function NameForm({ strokes }: { strokes: React.MutableRefObject<Point[][]> }) {
       });
       if (res.ok) return setStatus("sent");
       const body = await res.json().catch(() => null);
-      setError(body?.error ?? "Your signature couldn't be saved.");
+      setError(body?.error ?? "Your signature couldn't be sent.");
     } catch {
-      setError("Your signature couldn't be saved. Check your connection and try again.");
+      setError("Your signature couldn't be sent. Check your connection and try again.");
     }
     setStatus("idle");
   }
