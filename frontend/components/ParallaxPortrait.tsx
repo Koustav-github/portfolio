@@ -56,7 +56,7 @@ export default function ParallaxPortrait({
     : "object-cover object-[60%_top]";
 
   return (
-    <div aria-hidden className={containerCls}>
+    <div aria-hidden data-flat className={containerCls}>
       {/* drifting layer */}
       <motion.div style={{ x, y }} className="absolute inset-[-7%]">
         <div

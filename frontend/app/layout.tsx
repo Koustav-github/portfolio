@@ -6,6 +6,7 @@ import SmoothScroll from "@/components/SmoothScroll";
 import Loader from "@/components/Loader";
 import Cursor from "@/components/Cursor";
 import GuestPen from "@/components/GuestPen";
+import EnhancedLayer from "@/components/EnhancedLayer";
 import { Analytics } from "@vercel/analytics/next";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -61,6 +62,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body className="min-h-screen bg-bg text-fg antialiased">
+        <EnhancedLayer />
         <Loader />
         <Cursor />
         <MotionProvider>

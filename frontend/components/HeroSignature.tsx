@@ -37,7 +37,7 @@ export default function HeroSignature() {
   };
 
   return (
-    <div className="relative w-fit" onPointerEnter={enter} onPointerLeave={leave}>
+    <div data-name className="relative w-fit" onPointerEnter={enter} onPointerLeave={leave}>
       <motion.h1 variants={fadeUp}>
         <Signature className="text-[clamp(4.25rem,22vw,11rem)]" onWritten={() => (written.current = true)} />
       </motion.h1>

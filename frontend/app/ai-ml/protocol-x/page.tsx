@@ -88,6 +88,7 @@ const Out = ({ href, children }: { href: string; children: ReactNode }) => (
 export default function ProtocolXPage() {
   return (
     <article
+      data-scene="calm"
       className="metal-purple mx-auto max-w-shell wrap-gutter pb-20 pt-32 sm:pt-40"
       style={{ ["--accent" as string]: "#9a86e6" }}
     >

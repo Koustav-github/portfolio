@@ -8,6 +8,7 @@ import { Menu, X } from "lucide-react";
 import { clsx } from "clsx";
 import FlipText from "./FlipText";
 import NavSlider from "./NavSlider";
+import EnhanceToggle from "./EnhanceToggle";
 import { CV } from "@/lib/site";
 
 const links = [
@@ -51,6 +52,7 @@ export default function Navbar() {
             </span>
           </Link>
 
+          <div className="flex items-center gap-1.5">
           {/* desktop */}
           <ul ref={menu} className="relative hidden items-center gap-1 md:flex">
             <NavSlider list={menu} current={links.find((l) => isActive(l.href))?.href} />
@@ -82,6 +84,8 @@ export default function Navbar() {
             </li>
           </ul>
 
+          <EnhanceToggle />
+
           <button
             onClick={() => setOpen((v) => !v)}
             className="grid h-9 w-9 place-items-center rounded-xl border border-line text-fg-mute transition-colors hover:text-fg md:hidden"
@@ -90,6 +94,7 @@ export default function Navbar() {
           >
             {open ? <X size={16} /> : <Menu size={16} />}
           </button>
+          </div>
         </nav>
 
         {/* mobile panel */}

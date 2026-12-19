@@ -25,8 +25,8 @@ export default function ProjectCard({
   image,
 }: ProjectCardProps) {
   return (
-    <article className="card group relative flex h-full flex-col overflow-hidden p-6">
-      {/* hover background screenshot — fades in behind the content */}
+    <article data-shot={image} className="card group relative flex h-full flex-col overflow-hidden p-6">
+      {/* hover background screenshot, behind the content */}
       {image && (
         <div
           aria-hidden
@@ -40,12 +40,6 @@ export default function ProjectCard({
           />
         </div>
       )}
-
-      {/* accent edge on hover */}
-      <span
-        className="pointer-events-none absolute left-0 top-0 h-full w-0.5 origin-top scale-y-0 transition-transform duration-300 ease-out group-hover:scale-y-100"
-        style={{ background: "var(--accent)" }}
-      />
 
       <div className="relative z-10 flex flex-1 flex-col">
         <div className="flex items-start justify-between gap-4">

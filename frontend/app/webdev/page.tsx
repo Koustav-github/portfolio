@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowLeft, Monitor, Server, Database, Wrench } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Reveal, { fadeUp, stagger } from "@/components/Reveal";
 import CodeBlock from "@/components/CodeBlock";
 import ProjectCard from "@/components/ProjectCard";
@@ -17,10 +17,10 @@ const accentVars = {
 };
 
 const stack = [
-  { group: "Frontend", icon: Monitor, items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Framer Motion", "GSAP"] },
-  { group: "Backend", icon: Server, items: ["FastAPI", "Node.js", "Express", "REST", "SQLAlchemy"] },
-  { group: "Data", icon: Database, items: ["PostgreSQL", "Supabase", "Redis", "Drizzle", "Alembic"] },
-  { group: "Tooling", icon: Wrench, items: ["Docker", "Vercel", "GitHub Actions", "Vitest", "pytest", "Git"] },
+  { group: "Frontend", items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Framer Motion", "GSAP"] },
+  { group: "Backend", items: ["FastAPI", "Node.js", "Express", "REST", "SQLAlchemy"] },
+  { group: "Data", items: ["PostgreSQL", "Supabase", "Redis", "Drizzle", "Alembic"] },
+  { group: "Tooling", items: ["Docker", "Vercel", "GitHub Actions", "Vitest", "pytest", "Git"] },
 ];
 
 const projects = [
@@ -58,12 +58,12 @@ export default function WebDevPage() {
   return (
     <div className="relative metal-blue" style={accentVars}>
       {/* ── Hero ──────────────────────────────────────────── */}
-      <section className="relative overflow-hidden border-b border-line">
+      <section data-hero data-scene="title" className="relative overflow-hidden border-b border-line">
         {/* centered parallax backdrop, a touch more visible than the video */}
         <ParallaxPortrait src="/webdev.webp" opacity={0.24} align="center" />
         <div className="relative z-10 mx-auto max-w-shell wrap-gutter pb-16 pt-32 sm:pt-40">
           <motion.div variants={stagger(0.08, 0.05)} initial="hidden" animate="show">
-            <motion.div variants={fadeUp}>
+            <motion.div data-back variants={fadeUp}>
               <Link href="/" className="inline-flex items-center gap-2 font-mono text-xs text-fg-faint transition-colors hover:text-fg">
                 <ArrowLeft size={13} /> index
               </Link>
@@ -83,19 +83,19 @@ export default function WebDevPage() {
       </section>
 
       {/* ── Stack ─────────────────────────────────────────── */}
-      <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
+      <Reveal scene="calm" className="mx-auto max-w-shell wrap-gutter py-20">
         <motion.h2 variants={fadeUp} className="heading mb-10">Stack</motion.h2>
-        <div className="focus-dim grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="focus-dim grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {stack.map((s) => (
             <motion.div key={s.group} variants={fadeUp}>
-              <StackCard title={s.group} items={s.items} color="var(--accent)" icon={s.icon} />
+              <StackCard title={s.group} items={s.items} color="var(--accent)" />
             </motion.div>
           ))}
         </div>
       </Reveal>
 
       {/* ── Code + principles ─────────────────────────────── */}
-      <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
+      <Reveal scene="bend" className="mx-auto max-w-shell wrap-gutter py-20">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.15fr] lg:items-start">
           <motion.div variants={fadeUp}>
             <h2 className="heading">Reads bend, writes don&apos;t</h2>
@@ -112,7 +112,7 @@ export default function WebDevPage() {
       </Reveal>
 
       {/* ── Projects ──────────────────────────────────────── */}
-      <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
+      <Reveal scene="screens" className="mx-auto max-w-shell wrap-gutter py-20">
         <motion.h2 variants={fadeUp} className="heading mb-10">Projects</motion.h2>
         <div className="focus-dim grid gap-5 sm:grid-cols-2">
           {projects.map((p) => (

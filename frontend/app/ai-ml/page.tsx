@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowLeft, Database, Layers, Cpu, LineChart, Server } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Reveal, { fadeUp, stagger } from "@/components/Reveal";
 import CodeBlock from "@/components/CodeBlock";
 import ProjectCard from "@/components/ProjectCard";
@@ -18,11 +18,11 @@ const accentVars = {
 };
 
 const lifecycle = [
-  { icon: Database, label: "Data", desc: "Collection, cleaning, versioning" },
-  { icon: Layers, label: "Features", desc: "Transforms + augmentation" },
-  { icon: Cpu, label: "Train", desc: "GPU, schedulers, checkpoints" },
-  { icon: LineChart, label: "Evaluate", desc: "Held-out sets, red-teaming, ablations" },
-  { icon: Server, label: "Serve", desc: "API, quantization, monitoring" },
+  { label: "Data", desc: "Collection, cleaning, versioning" },
+  { label: "Features", desc: "Transforms and augmentation" },
+  { label: "Train", desc: "GPU, schedulers, checkpoints" },
+  { label: "Evaluate", desc: "Held-out sets, red-teaming, ablations" },
+  { label: "Serve", desc: "API, quantization, monitoring" },
 ];
 
 const principles = [
@@ -104,11 +104,11 @@ export default function AiMlPage() {
   return (
     <div className="relative metal-purple" style={accentVars}>
       {/* ── Hero ──────────────────────────────────────────── */}
-      <section className="relative overflow-hidden border-b border-line">
+      <section data-hero data-scene="title" className="relative overflow-hidden border-b border-line">
         <ParallaxPortrait src="/aiml.webp" opacity={0.16} align="center" />
         <div className="relative z-10 mx-auto max-w-shell wrap-gutter pb-16 pt-32 sm:pt-40">
           <motion.div variants={stagger(0.08, 0.05)} initial="hidden" animate="show">
-            <motion.div variants={fadeUp}>
+            <motion.div data-back variants={fadeUp}>
               <Link href="/" className="inline-flex items-center gap-2 font-mono text-xs text-fg-faint transition-colors hover:text-fg">
                 <ArrowLeft size={13} /> index
               </Link>
@@ -132,7 +132,7 @@ export default function AiMlPage() {
       </section>
 
       {/* ── Projects ──────────────────────────────────────── */}
-      <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
+      <Reveal scene="gate" className="mx-auto max-w-shell wrap-gutter py-20">
         <motion.h2 variants={fadeUp} className="heading mb-10">Projects</motion.h2>
         <div className="focus-dim grid gap-5 sm:grid-cols-2">
           {projects.map((p) => (
@@ -144,7 +144,7 @@ export default function AiMlPage() {
       </Reveal>
 
       {/* ── Code ──────────────────────────────────────────── */}
-      <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
+      <Reveal scene="merge" className="mx-auto max-w-shell wrap-gutter py-20">
         <motion.div variants={fadeUp} className="mb-8">
           <h2 className="heading">Merging two models</h2>
           <p className="mt-4 max-w-md leading-relaxed text-fg-mute">The merge step from Model Surgery. Every tensor with a neuron axis is joined along it, so both parents survive whole, and the rest are averaged. The averaging branch is the control: joining beat it in all 33 runs it was tested on.</p>
@@ -155,7 +155,7 @@ export default function AiMlPage() {
       </Reveal>
 
       {/* ── ML lifecycle ──────────────────────────────────── */}
-      <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
+      <Reveal scene="loop5" className="mx-auto max-w-shell wrap-gutter py-20">
         <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-start">
           <motion.div variants={fadeUp}>
             <h2 className="heading">The ML lifecycle</h2>
@@ -173,40 +173,22 @@ export default function AiMlPage() {
             </ul>
           </motion.div>
 
-          <motion.div variants={fadeUp} className="overflow-hidden rounded-[4px] border border-line bg-raised">
-            <div className="border-b border-line bg-surface px-4 py-2.5">
-              <span className="text-xs text-fg-mute">Pipeline</span>
-            </div>
-            <div className="p-5">
-              {lifecycle.map((s, i) => {
-                const Icon = s.icon;
-                return (
-                  <div key={s.label}>
-                    <div className="flex items-center gap-3 rounded-[4px] border border-line bg-bg p-3">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[3px]" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}>
-                        <Icon size={14} />
-                      </span>
-                      <span className="flex-1">
-                        <span className="block font-mono text-xs text-fg">{s.label}</span>
-                        <span className="block font-mono text-[11px] text-fg-faint">{s.desc}</span>
-                      </span>
-                      <span className="font-mono text-[10px] text-fg-faint tabular-nums">{i + 1}/{lifecycle.length}</span>
-                    </div>
-                    {i < lifecycle.length - 1 && (
-                      <div className="ml-7 h-3 w-px" style={{ background: "var(--accent-line)" }} />
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </motion.div>
+          <motion.ol data-plate variants={fadeUp} className="border-t border-line">
+            {lifecycle.map((s, i) => (
+              <li key={s.label} className="flex items-baseline gap-5 border-b border-line py-4">
+                <span className="w-4 text-sm tabular-nums text-fg-faint">{i + 1}</span>
+                <span className="w-24 shrink-0 font-display text-xl text-fg">{s.label}</span>
+                <span className="text-sm text-fg-mute">{s.desc}</span>
+              </li>
+            ))}
+          </motion.ol>
         </div>
       </Reveal>
 
       {/* ── Stack ─────────────────────────────────────────── */}
-      <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
+      <Reveal scene="calm" className="mx-auto max-w-shell wrap-gutter py-20">
         <motion.h2 variants={fadeUp} className="heading mb-10">Toolkit</motion.h2>
-        <div className="focus-dim grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="focus-dim grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {stack.map((s) => (
             <motion.div key={s.group} variants={fadeUp}>
               <StackCard title={s.group} items={s.items} color="var(--accent)" />

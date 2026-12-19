@@ -1,0 +1,143 @@
+/* The Enhance switch, and how the page is restyled while the 3D site is on.
+   See components/EnhancedLayer.tsx and enhanced/world.ts. */
+
+.enhance-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  height: 2.25rem;
+  padding: 0 0.35rem 0 0.75rem;
+  border-radius: 99px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--fg);
+}
+.enhance-toggle__track {
+  position: relative;
+  width: 2.1rem;
+  height: 1.2rem;
+  border-radius: 99px;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(90deg, var(--fg) calc(var(--p) * 100%), transparent 0) var(--bg-raised);
+  transition: border-color 0.2s;
+}
+.enhance-toggle:hover .enhance-toggle__track { border-color: var(--fg-mute); }
+.enhance-toggle__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.2rem - 6px);
+  height: calc(1.2rem - 6px);
+  border-radius: 99px;
+  background: var(--fg-mute);
+  transform: translateX(calc(var(--p) * 0.9rem));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s;
+}
+.enhance-toggle[aria-checked="true"] .enhance-toggle__knob { background: #0a0a0b; box-shadow: 0 0 0 1px var(--fg); }
+
+.enhanced-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  visibility: hidden; /* until it is ready */
+}
+
+.enhanced-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 45; /* under the navbar, where the switch is */
+  background: #030304;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease-in-out;
+}
+html[data-veil] .enhanced-veil { opacity: 1; }
+
+/* beside the pointer, the first time there is dust to play with */
+.enhanced-hint {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  color: var(--fg);
+  font-style: italic;
+  white-space: nowrap;
+  text-shadow: 0 0 8px #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+.enhanced-hint[data-show] { opacity: 0.9; }
+
+html[data-enhanced] {
+  background: #050506;
+
+  & .enhanced-canvas { visibility: visible; }
+  & [data-site] { position: relative; z-index: 1; }
+  & [data-flat] { display: none; }
+  & main .border-y, & main .border-b:where(section) { border-color: transparent; }
+
+  /* the title is drawn in metal; its HTML stays, unseen, over the same spot for
+     screen readers and for the three taps that open the guest pen */
+  & [data-hero] {
+    display: flex;
+    min-height: 100svh;
+    flex-direction: column;
+    justify-content: flex-end;
+    border-color: transparent;
+  }
+  & [data-hero] > div { width: 100%; padding-top: 0; padding-bottom: clamp(3rem, 9svh, 6rem); position: static; }
+  & [data-hero] p { margin-inline: auto; text-align: center; color: var(--fg); text-shadow: 0 1px 18px #000; }
+  & [data-hero] p + div { justify-content: center; }
+  & [data-hero] h1 { position: absolute; left: 12%; right: 12%; top: 14svh; height: 46svh; }
+  & [data-hero] [data-signature] { display: block; width: 100%; height: 100%; opacity: 0; font-size: 0; }
+  & [data-hero] [data-back] { position: absolute; top: 6.5rem; }
+  & [data-hero] [data-name] { position: static; }
+  & [data-hero] [data-open-pen] { inset: auto auto 34svh 50%; margin: 0; }
+
+  /* every section opens on its shape, then its words arrive */
+  & main [data-scene]:not([data-hero]) { padding-top: 78svh; padding-bottom: 14svh; }
+  & main [data-scene="portrait"] { display: flex; min-height: 130svh; align-items: center; padding-block: 18svh; }
+  & main [data-scene="calm"]:not([data-hero]) { padding-top: 30svh; }
+
+  /* words sit on dark plates: no live blur, which would cost every frame */
+  & [data-plate] {
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 6px;
+    background: rgba(8, 8, 10, 0.9);
+    padding: clamp(1.25rem, 2.6vw, 2.25rem);
+  }
+  & .card, & .stack {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background:
+      radial-gradient(22rem circle at var(--gx, 50%) var(--gy, -60%), rgba(255, 255, 255, 0.085), transparent 70%),
+      rgba(9, 9, 11, 0.92);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 0 24px 60px -30px #000;
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.25s ease-out, border-color 0.3s;
+  }
+  & .stack { border-radius: 6px; padding: 1.5rem; }
+  & header nav, & header nav + div { background: rgba(8, 8, 10, 0.93); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  & footer { margin-top: 0; background: rgba(5, 5, 6, 0.86); }
+  & main :is(p, li, dd, dt, .subheading) { text-shadow: 0 0 10px rgba(0, 0, 0, 0.9); }
+  & .heading { font-size: clamp(2.9rem, 7vw, 5.5rem); filter: drop-shadow(0 2px 14px #000); }
+}
+
+/* where the browser can tie an animation to the scroll, blocks rise into place */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-enhanced] main :is(.heading, .subheading, .card, .stack, [data-plate]) {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes arrive {
+  from { opacity: 0; translate: 0 60px; }
+}

@@ -106,11 +106,11 @@ export default function OthersPage() {
   return (
     <div className="relative" style={accentVars}>
       {/* ── Hero ──────────────────────────────────────────── */}
-      <section className="relative overflow-hidden border-b border-line">
+      <section data-hero data-scene="title" className="relative overflow-hidden border-b border-line">
         <ParallaxPortrait src="/workspace.webp" opacity={0.18} align="center" />
         <div className="relative z-10 mx-auto max-w-shell wrap-gutter pb-16 pt-32 sm:pt-40">
           <motion.div variants={stagger(0.08, 0.05)} initial="hidden" animate="show">
-            <motion.div variants={fadeUp}>
+            <motion.div data-back variants={fadeUp}>
               <Link href="/" className="inline-flex items-center gap-2 font-mono text-xs text-fg-faint transition-colors hover:text-fg">
                 <ArrowLeft size={13} /> index
               </Link>
@@ -130,9 +130,9 @@ export default function OthersPage() {
       </section>
 
       {/* ── Pillars ───────────────────────────────────────── */}
-      <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
+      <Reveal scene="calm" className="mx-auto max-w-shell wrap-gutter py-20">
         <motion.h2 variants={fadeUp} className="heading mb-10">What I work on</motion.h2>
-        <div className="grid gap-10 border-t border-line pt-8 lg:grid-cols-3">
+        <div data-plate className="grid gap-10 border-t border-line pt-8 lg:grid-cols-3">
           {pillars.map((p) => {
             return (
               <motion.div key={p.title} variants={fadeUp}>
@@ -141,8 +141,8 @@ export default function OthersPage() {
                   <p className="mt-2 text-sm leading-relaxed text-fg-mute">{p.desc}</p>
                   <ul className="mt-4 space-y-2">
                     {p.points.map((pt) => (
-                      <li key={pt} className="flex items-center gap-2.5 text-sm text-fg-mute">
-                        <span className="h-1 w-1 rounded-full" style={{ background: "var(--accent)" }} />
+                      <li key={pt} className="flex items-baseline gap-2.5 text-sm text-fg-mute">
+                        <span className="h-1 w-1 shrink-0 -translate-y-[0.2em] rounded-full" style={{ background: "var(--accent)" }} />
                         {pt}
                       </li>
                     ))}
@@ -155,7 +155,7 @@ export default function OthersPage() {
       </Reveal>
 
       {/* ── MLOps loop ────────────────────────────────────── */}
-      <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
+      <Reveal scene="loop6" className="mx-auto max-w-shell wrap-gutter py-20">
         <motion.div variants={fadeUp} className="mb-10">
           <h2 className="heading">From model to service</h2>
           <p className="mt-4 max-w-xl text-pretty leading-relaxed text-fg-mute">
@@ -164,12 +164,13 @@ export default function OthersPage() {
           </p>
         </motion.div>
 
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ol className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {mlopsLoop.map((m, i) => (
             <motion.li
               key={m.t}
               variants={fadeUp}
-              className="flex flex-col border border-line p-6"
+              data-plate
+              className="flex flex-col border-t border-line pt-5"
             >
               <div className="flex flex-1 flex-col">
                 <div className="mb-3 flex items-baseline gap-3">
@@ -189,9 +190,9 @@ export default function OthersPage() {
       </Reveal>
 
       {/* ── Stack ─────────────────────────────────────────── */}
-      <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
+      <Reveal scene="calm" className="mx-auto max-w-shell wrap-gutter py-20">
         <motion.h2 variants={fadeUp} className="heading mb-10">Toolkit</motion.h2>
-        <div className="focus-dim grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="focus-dim grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {stack.map((s) => (
             <motion.div key={s.group} variants={fadeUp}>
               <StackCard title={s.group} items={s.items} color="var(--accent)" />
@@ -201,7 +202,7 @@ export default function OthersPage() {
       </Reveal>
 
       {/* ── Code ──────────────────────────────────────────── */}
-      <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
+      <Reveal scene="gate" className="mx-auto max-w-shell wrap-gutter py-20">
         <motion.div variants={fadeUp} className="mb-8">
           <h2 className="heading">The promotion gate</h2>
           <p className="mt-4 max-w-md leading-relaxed text-fg-mute">The check in Verity that decides whether a model goes live. Monitoring calls the same function later, so a live model is held to the rules it was promoted under.</p>
@@ -212,7 +213,7 @@ export default function OthersPage() {
       </Reveal>
 
       {/* ── Projects ──────────────────────────────────────── */}
-      <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
+      <Reveal scene="calm" className="mx-auto max-w-shell wrap-gutter py-20">
         <motion.h2 variants={fadeUp} className="heading mb-10">Project</motion.h2>
         <div className="focus-dim grid gap-5 sm:grid-cols-2">
           {projects.map((p) => (

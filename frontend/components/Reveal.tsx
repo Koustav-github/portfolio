@@ -30,16 +30,19 @@ export default function Reveal({
   variants,
   as = "section",
   id,
+  scene,
 }: {
   children: React.ReactNode;
   className?: string;
   variants?: Variants;
   as?: "section" | "div";
   id?: string;
+  /** what the enhanced site shows here (enhanced/scenes.ts) */
+  scene?: string;
 }) {
   const Comp = as === "div" ? motion.div : motion.section;
   return (
-    <Comp id={id} variants={variants ?? stagger(0.1)} initial={false} animate="show" className={className}>
+    <Comp id={id} data-scene={scene} variants={variants ?? stagger(0.1)} initial={false} animate="show" className={className}>
       {children}
     </Comp>
   );

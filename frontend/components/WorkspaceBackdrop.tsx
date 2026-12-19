@@ -35,6 +35,7 @@ export default function WorkspaceBackdrop({
   return (
     <div
       aria-hidden
+      data-flat
       className="pointer-events-none absolute inset-y-0 right-0 w-[78%] overflow-hidden sm:w-[88%] lg:w-[68%]"
     >
       {/* masked layer — image keeps its original colors */}

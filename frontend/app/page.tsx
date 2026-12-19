@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Linkedin, GitPullRequest, Star, Github, Briefcase, FileText } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Linkedin, GitPullRequest, Star, Github, FileText } from "lucide-react";
 import Reveal, { fadeUp, stagger } from "@/components/Reveal";
 import FlipText from "@/components/FlipText";
 import StackCard from "@/components/StackCard";
@@ -115,7 +115,7 @@ export default function HomePage() {
   return (
     <div className="relative metal-silver">
       {/* ── Hero ──────────────────────────────────────────── */}
-      <section className="relative overflow-hidden">
+      <section data-hero data-scene="title" className="relative overflow-hidden">
         <WorkspaceBackdrop />
         <div className="relative z-10 mx-auto max-w-shell wrap-gutter pb-20 pt-36 sm:pt-44">
           <motion.div variants={stagger(0.09, 0.05)} initial="hidden" animate="show">
@@ -150,10 +150,10 @@ export default function HomePage() {
 
 
       {/* ── About (faint parallax portrait) ───────────────── */}
-      <section className="relative overflow-hidden border-y border-line">
+      <section data-scene="portrait" className="relative overflow-hidden border-y border-line">
         <ParallaxPortrait src="/avatar.webp" opacity={0.14} align="left" />
         <Reveal as="div" className="relative z-10 mx-auto max-w-shell wrap-gutter py-24 sm:py-28">
-          <motion.div variants={fadeUp} className="ml-auto max-w-xl">
+          <motion.div variants={fadeUp} data-plate className="ml-auto max-w-xl">
             <h2 className="heading">About</h2>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-fg">
               I&apos;m a junior in mechanical engineering at Jadavpur University,
@@ -179,20 +179,18 @@ export default function HomePage() {
       </section>
 
       {/* ── Work experience ───────────────────────────────── */}
-      <Reveal id="work" className="mx-auto max-w-shell wrap-gutter py-20">
+      <Reveal scene="gate" id="work" className="mx-auto max-w-shell wrap-gutter py-20">
         <motion.h2 variants={fadeUp} className="heading mb-10">
           Work Experience
         </motion.h2>
 
         {/* internship */}
         <motion.h3 variants={fadeUp} className="subheading mb-5">Internship</motion.h3>
-        <div className="mb-14 border-t border-line">
+        <div data-plate className="mb-14 border-t border-line">
           <motion.div variants={fadeUp} style={{ ["--accent" as string]: internship.accent }}>
             <div
-              className="group relative grid grid-cols-1 items-start gap-x-5 gap-y-4 border-b border-line py-7 transition-colors sm:grid-cols-[minmax(0,15rem)_1fr_auto] sm:items-center sm:gap-x-8 sm:pl-5"
+              className="group relative grid grid-cols-1 items-start gap-x-5 gap-y-4 border-b border-line py-7 transition-colors sm:grid-cols-[minmax(0,15rem)_1fr_auto] sm:items-center sm:gap-x-8"
             >
-              <span className="pointer-events-none absolute left-0 top-0 h-full w-0.5 origin-top scale-y-0 bg-accent transition-transform duration-300 ease-out group-hover:scale-y-100" />
-
               {/* company identity */}
               <div className="min-w-0">
                 <a href={internship.href} target="_blank" rel="noopener noreferrer" className="block w-fit font-mono text-sm text-fg">
@@ -200,15 +198,8 @@ export default function HomePage() {
                 </a>
                 <div className="mt-1.5 text-xs text-fg-faint">{internship.what}</div>
                 <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-[11px] text-fg-faint">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Briefcase size={11} /> {internship.period}
-                  </span>
-                  <span
-                    className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5"
-                    style={{ color: internship.accent, borderColor: "color-mix(in srgb, currentColor 34%, transparent)" }}
-                  >
-                    <GitPullRequest size={11} /> {internship.prs}
-                  </span>
+                  <span>{internship.period}</span>
+                  <span className="text-accent">{internship.prs}</span>
                 </div>
               </div>
 
@@ -226,15 +217,15 @@ export default function HomePage() {
                     </li>
                   ))}
                 </ul>
-                <dl className="mt-5 grid max-w-2xl grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line lg:grid-cols-3">
+                <dl className="mt-5 grid max-w-2xl grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-5 lg:grid-cols-3">
                   {internship.metrics.map((m) => (
-                    <div key={m.l} className="bg-bg px-3.5 py-3">
-                      <dt className="font-mono text-sm tabular-nums text-fg">
+                    <div key={m.l}>
+                      <dt className="text-xl leading-tight tabular-nums text-fg">
                         {m.from && <span className="text-fg-faint line-through decoration-1">{m.from}</span>}
                         {m.from && <span className="mx-1 text-fg-faint">→</span>}
                         <span style={{ color: internship.accent }}>{m.to}</span>
                       </dt>
-                      <dd className="mt-1 text-[11px] leading-snug text-fg-faint">{m.l}</dd>
+                      <dd className="mt-1 text-xs leading-snug text-fg-faint">{m.l}</dd>
                     </div>
                   ))}
                 </dl>
@@ -265,6 +256,7 @@ export default function HomePage() {
         </div>
 
         {/* open source */}
+        <div data-scene="branches">
         <motion.div variants={fadeUp} className="mb-5 flex items-baseline justify-between gap-4">
           <h3 className="subheading">Open source</h3>
           <a
@@ -302,21 +294,20 @@ export default function HomePage() {
             </motion.div>
           ))}
         </div>
+        </div>
       </Reveal>
 
       {/* ── Disciplines ───────────────────────────────────── */}
-      <Reveal id="index" className="mx-auto max-w-shell wrap-gutter py-20">
+      <Reveal scene="rings" id="index" className="mx-auto max-w-shell wrap-gutter py-20">
         <motion.h2 variants={fadeUp} className="heading mb-10">Disciplines</motion.h2>
 
-        <div className="focus-peek border-t border-line">
+        <div data-plate className="focus-peek border-t border-line">
           {disciplines.map((d) => (
             <motion.div key={d.href} variants={fadeUp} style={{ ["--accent" as string]: d.accent }}>
               <Link
                 href={d.href}
-                className="group relative grid grid-cols-1 items-center gap-x-5 gap-y-3 border-b border-line py-7 transition-colors sm:grid-cols-[minmax(0,14rem)_1fr_auto] sm:gap-x-8 sm:pl-5"
+                className="group relative grid grid-cols-1 items-center gap-x-5 gap-y-3 border-b border-line py-7 transition-colors sm:grid-cols-[minmax(0,14rem)_1fr_auto] sm:gap-x-8"
               >
-                <span className="pointer-events-none absolute left-0 top-0 h-full w-0.5 origin-top scale-y-0 bg-accent transition-transform duration-300 ease-out group-hover:scale-y-100" />
-
                 <h3 className="font-display text-3xl text-fg sm:text-4xl">
                   <FlipText label={d.name} light={d.accent} />
                 </h3>
@@ -340,7 +331,7 @@ export default function HomePage() {
       </Reveal>
 
       {/* ── Stack ─────────────────────────────────────────── */}
-      <Reveal className="mx-auto max-w-shell wrap-gutter py-20">
+      <Reveal scene="calm" className="mx-auto max-w-shell wrap-gutter py-20">
         <motion.h2 variants={fadeUp} className="heading mb-10">Stack</motion.h2>
         <div className="focus-dim grid grid-cols-1 gap-4 md:grid-cols-3">
           {stackGroups.map((g) => (
@@ -352,7 +343,7 @@ export default function HomePage() {
       </Reveal>
 
       {/* ── Contact ───────────────────────────────────────── */}
-      <Reveal id="contact" className="mx-auto max-w-shell wrap-gutter py-20">
+      <Reveal scene="title" id="contact" className="mx-auto max-w-shell wrap-gutter py-20">
         <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-start">
           <div>
             <motion.div variants={fadeUp}>
@@ -366,7 +357,7 @@ export default function HomePage() {
               </p>
             </motion.div>
 
-            <motion.div variants={fadeUp} className="mt-10 border-t border-line">
+            <motion.div data-plate variants={fadeUp} className="mt-10 border-t border-line">
               {contacts.map((c) => {
                 const Icon = c.icon;
                 return (
