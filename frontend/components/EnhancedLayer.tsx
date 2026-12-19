@@ -82,11 +82,10 @@ export default function EnhancedLayer() {
 
   // what can be played with is said once, beside the pointer, until it's been tried
   const [hint, setHint] = useState("");
-  const [sound, setSound] = useState(false);
   const note = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     const c = canvas.current;
-    if (state !== "on" || !c || !matchMedia("(hover: hover) and (pointer: fine)").matches) return () => setSound(false);
+    if (state !== "on" || !c || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     let timer = 0, over = "";
     const hide = () => setHint("");
     const say = (text: string, where: string) => () => {
@@ -111,7 +110,6 @@ export default function EnhancedLayer() {
       clearTimeout(timer);
       hide();
       window.removeEventListener("pointermove", follow);
-      setSound(false);
       c.removeEventListener("written", name);
       c.removeEventListener("spun", hide);
       c.removeEventListener("dust", dust);
@@ -150,19 +148,6 @@ export default function EnhancedLayer() {
       {wanted && <canvas ref={canvas} aria-hidden className="enhanced-canvas" />}
       <div aria-hidden className="enhanced-veil" />
       <p ref={note} aria-hidden style={{ visibility: "hidden" }} className="enhanced-hint" data-show={hint ? "" : undefined}>{hint}</p>
-      {state === "on" && (
-        <button
-          type="button"
-          aria-pressed={sound}
-          className="enhanced-sound"
-          onClick={() => {
-            world.current?.hear(!sound);
-            setSound(!sound);
-          }}
-        >
-          Sound {sound ? "on" : "off"}
-        </button>
-      )}
     </>
   );
 }

@@ -8,7 +8,6 @@ import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { LANE, lettering, onSurface, portrait, type Moving, type Shape } from "./shapes";
 import { PAGES, SCENES, SHAPES, type Scene } from "./scenes";
 import * as glsl from "./shaders";
-import { createSound, type Sound } from "./sound";
 import { createSparks, penTrack } from "./sparks";
 import { BUSY } from "@/lib/enhance";
 
@@ -320,7 +319,6 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
     measure();
   };
 
-  let sound: Sound | null = null;
   let written = false;
   let started = 0; // seconds since this page's title began to be written
   const enter = () => {
@@ -381,10 +379,8 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
     if (holding && held > 0.3) {
       canvas.dispatchEvent(new Event("held"));
       step.uniforms.uShock.value = 0;
-      sound?.burst();
       (step.uniforms.uShockAt.value as THREE.Vector3).copy(ray.direction).multiplyScalar(dustLook.uniforms.uFocus.value).add(camera.position);
     }
-    if (grabbed && Math.abs(spun) > 1.5) sound?.ring(Math.min(1, Math.abs(spun) / 8));
     holding = grabbed = false;
   };
   const resized = new ResizeObserver(measure);
@@ -527,7 +523,6 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
     }
     if (!written && write.value > 1.02 && metalShown) {
       written = true;
-      sound?.ring(0.8);
       canvas.dispatchEvent(new Event("written"));
     }
 
@@ -623,7 +618,6 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
       screens.position.set(0, 2.9 - (1 - show) * 5.5, -3.2);
       fronts.forEach((m) => m.color.setScalar(0.5 * (1 - behind * 0.9)));
     }
-    sound?.update(Math.min(1, Math.abs(y - scrolled) / dt / 2600 + speed * 0.3 + Math.abs(spun) * 0.04), nib ? 1 : 0, held);
     scrolled = y;
 
     const f = film.uniforms;
@@ -643,9 +637,7 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
   const site = document.querySelector<HTMLElement>("[data-site]");
   const tick = (ms: number) => {
     frame = requestAnimationFrame(tick);
-    const rest = document.hidden || !!site?.inert;
-    sound?.rest(rest);
-    if (rest) then = ms; // out of sight
+    if (document.hidden || site?.inert) then = ms; // out of sight
     else draw(ms);
   };
   // frames drawn before anything is shown: the first one seen isn't a stall,
@@ -686,14 +678,8 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
       first = true;
       measure();
     },
-    /** Called from a click, as browsers ask before they play anything. */
-    hear(on: boolean) {
-      sound?.stop();
-      sound = on ? createSound() : null;
-    },
     dispose() {
       cancelAnimationFrame(frame);
-      sound?.stop();
       resized.disconnect();
       removeEventListener("resize", fit);
       removeEventListener("pointermove", onMove);

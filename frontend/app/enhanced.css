@@ -72,24 +72,6 @@ html[data-veil] .enhanced-veil { opacity: 1; }
 }
 .enhanced-hint[data-show] { opacity: 0.9; }
 
-/* in the first screen; it only follows along while there is something to switch off */
-.enhanced-sound {
-  position: absolute;
-  right: 1.25rem;
-  top: calc(100svh - 3.4rem);
-  z-index: 40;
-  padding: 0.4rem 0.8rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 99px;
-  background: rgba(8, 8, 10, 0.85);
-  font-size: 13px;
-  color: var(--fg-mute);
-  transition: color 0.2s, border-color 0.2s;
-}
-.enhanced-sound:hover, .enhanced-sound[aria-pressed="true"] { color: var(--fg); border-color: rgba(255, 255, 255, 0.3); }
-
-.enhanced-sound[aria-pressed="true"] { position: fixed; }
-
 html[data-enhanced] {
   background: #050506;
 
