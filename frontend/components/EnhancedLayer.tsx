@@ -80,28 +80,41 @@ export default function EnhancedLayer() {
     return () => void (here = false);
   }, [state]);
 
-  // the first time there is dust to play with, say so, until it's been held once
-  const [hint, setHint] = useState(false);
+  // what can be played with is said once, beside the pointer, until it's been tried
+  const [hint, setHint] = useState("");
+  const [sound, setSound] = useState(false);
   const note = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     const c = canvas.current;
-    if (state !== "on" || !c || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    let timer = 0;
-    const hide = () => setHint(false);
-    const show = () => { setHint(true); timer = window.setTimeout(hide, 7000); };
+    if (state !== "on" || !c || !matchMedia("(hover: hover) and (pointer: fine)").matches) return () => setSound(false);
+    let timer = 0, over = "";
+    const hide = () => setHint("");
+    const say = (text: string, where: string) => () => {
+      over = where;
+      setHint(text);
+      clearTimeout(timer);
+      timer = window.setTimeout(hide, 7000);
+    };
+    const name = say("drag me", "[data-signature]"), dust = say("press and hold", "");
     const follow = (e: PointerEvent) => {
       if (!note.current) return;
+      const on = e.target as Element;
       note.current.style.transform = `translate(${e.clientX + 26}px, ${e.clientY - 11}px)`;
-      note.current.style.visibility = (e.target as Element).closest?.(BUSY) ? "hidden" : "";
+      note.current.style.visibility = (over ? on.closest?.(over) : !on.closest?.(BUSY)) ? "" : "hidden";
     };
     window.addEventListener("pointermove", follow, { passive: true });
-    c.addEventListener("dust", show);
+    c.addEventListener("written", name, { once: true });
+    c.addEventListener("spun", hide);
+    c.addEventListener("dust", dust);
     c.addEventListener("held", hide);
     return () => {
       clearTimeout(timer);
       hide();
       window.removeEventListener("pointermove", follow);
-      c.removeEventListener("dust", show);
+      setSound(false);
+      c.removeEventListener("written", name);
+      c.removeEventListener("spun", hide);
+      c.removeEventListener("dust", dust);
       c.removeEventListener("held", hide);
     };
   }, [state]);
@@ -136,7 +149,20 @@ export default function EnhancedLayer() {
     <>
       {wanted && <canvas ref={canvas} aria-hidden className="enhanced-canvas" />}
       <div aria-hidden className="enhanced-veil" />
-      <p ref={note} aria-hidden className="enhanced-hint" data-show={hint || undefined}>press and hold</p>
+      <p ref={note} aria-hidden style={{ visibility: "hidden" }} className="enhanced-hint" data-show={hint ? "" : undefined}>{hint}</p>
+      {state === "on" && (
+        <button
+          type="button"
+          aria-pressed={sound}
+          className="enhanced-sound"
+          onClick={() => {
+            world.current?.hear(!sound);
+            setSound(!sound);
+          }}
+        >
+          Sound {sound ? "on" : "off"}
+        </button>
+      )}
     </>
   );
 }

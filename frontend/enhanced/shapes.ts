@@ -12,6 +12,26 @@ import { FLOURISH } from "@/components/Signature";
  */
 export type Shape = Float32Array;
 
+/**
+ * A shape that moves. Some grains ride along lanes, each lane a path of LANE
+ * points. A riding grain is stored as: its lane, where along it it starts,
+ * laps per second, and OPEN or LOOP plus how far it strays from the path.
+ */
+export type Moving = { grains: Shape; lanes: Shape; rows: number };
+export const LANE = 256;
+const OPEN = 10, LOOP = 20;
+
+type Point = readonly [number, number, number, number];
+const lay = (paths: ((t: number) => Point)[], closed: (i: number) => boolean): Shape => {
+  const out = new Float32Array(paths.length * LANE * 4);
+  paths.forEach((path, row) => {
+    for (let i = 0; i < LANE; i++) out.set(path(closed(row) ? i / LANE : i / (LANE - 1)), (row * LANE + i) * 4);
+  });
+  return out;
+};
+/** Grains bunched behind a moving head, like a comet. `n` of them to a lane. */
+const comet = (n: number, offset: number, length: number) => (offset + ((R() * n) | 0) / n - R() ** 2 * length + 2) % 1;
+
 const TAU = Math.PI * 2;
 const R = Math.random;
 const gauss = () => (R() + R() + R() - 1.5) / 1.5;
@@ -192,125 +212,147 @@ export async function portrait(n: number): Promise<Shape> {
   });
 }
 
-/**
- * Fine wires wound round a ring's tube, so a ring looks spun and not fuzzy.
- * Returns the angle round the tube for a grain at angle `a` along the ring;
- * `twist` is whole, so every wire closes on itself.
- */
-const wound = (a: number, wires: number, twist: number) => (((R() * wires) | 0) / wires) * TAU + a * twist;
-
 /* ── the rest ────────────────────────────────────────────── */
 
 /** Protocol X: calls stream into a gate; the poisoned ones are thrown back. */
-export const gate = (n: number) => {
-  const lanes = Array.from({ length: 26 }, (_, i) => ({ a: R() * TAU, r: 0.4 + R() * 3.4, bad: i % 4 === 0, w: R() * TAU }));
-  return fill(n, (i, u) => {
-    if (u < 0.34) {
-      const a = R() * TAU, wire = u < 0.3, b = wire ? wound(a, 14, 9) : R() * TAU;
-      const t = wire ? 0.27 + gauss() * 0.012 : 0.06 * Math.sqrt(R());
-      const r = 2.5 + Math.cos(b) * t;
-      return [Math.sin(b) * t * 1.4, Math.sin(a) * r, Math.cos(a) * r, wire ? 0.45 + R() * 0.45 : 1];
-    }
-    if (u < 0.4) { // the membrane
-      const a = R() * TAU, r = 2.4 * Math.sqrt(R());
-      return [gauss() * 0.04, Math.sin(a) * r, Math.cos(a) * r, 0.12];
-    }
-    const l = lanes[i % lanes.length];
-    const s = R();
-    const j = () => gauss() * 0.035;
-    if (l.bad && s > 0.55) { // thrown back off the gate
-      const q = (s - 0.55) / 0.45;
-      const r = 1.6 + q * 3;
-      return [-0.25 - q * q * 4.5 + j(), Math.sin(l.a) * r + j(), Math.cos(l.a) * r + j(), 5];
-    }
-    const x = l.bad ? -8.5 + (s / 0.55) * 8.25 : -8.5 + s * 17;
-    const near = Math.exp(-(x * x) / 9);
-    const r = x < 0 ? THREE.MathUtils.lerp(l.r, Math.min(l.r, 1.5), near) : Math.min(l.r, 1.5) * (1 - 0.12 * near);
-    const wob = x < 0 ? Math.sin(x * 0.9 + l.w) * 0.22 * (1 - near) : 0;
-    return [x + j(), Math.sin(l.a) * r + wob + j(), Math.cos(l.a) * r + j(), l.bad ? 5 : x < 0 ? 0.3 : 0.85];
+export const gate = (n: number): Moving => {
+  const WIRES = 14, CALLS = 28;
+  const wires = Array.from({ length: WIRES }, (_, i) => (t: number): Point => {
+    const a = t * TAU, b = (i / WIRES) * TAU + a * 9, r = 2.5 + Math.cos(b) * 0.27;
+    return [Math.sin(b) * 0.38, Math.sin(a) * r, Math.cos(a) * r, 0.75];
   });
-};
-
-/** Open source: branches leave the trunk, and merge. */
-export const branches = (n: number) => {
-  const arms = Array.from({ length: 15 }, (_, i) => {
-    const from = -7.5 + (i / 15) * 12 + R();
-    return { from, to: from + 2.2 + R() * 3, a: i * 2.4, h: 0.9 + R() * 1.9 };
-  });
-  return fill(n, (i, u) => {
-    const j = () => gauss() * 0.035;
-    if (u < 0.26) return [-8.5 + R() * 17, j() * 1.9, j() * 1.9, 0.6 + R() * 0.4];
-    const b = arms[i % arms.length];
-    const at = (t: number) => {
-      const up = Math.min(1, Math.min(t, 1 - t) * 3.4);
-      const e = up * up * (3 - 2 * up) * b.h;
-      return [b.from + t * (b.to - b.from), Math.cos(b.a) * e, Math.sin(b.a) * e] as const;
+  const calls = Array.from({ length: CALLS }, (_, i) => {
+    const a = (i / CALLS) * TAU * 5 + R(), far = 0.4 + R() * 3.4, bad = i % 4 === 0, w = R() * TAU, inner = Math.min(far, 1.5);
+    return (t: number): Point => {
+      if (bad && t > 0.6) { // thrown back off the gate
+        const q = (t - 0.6) / 0.4, r = inner + q * 3.4;
+        return [-0.25 - q * q * 5, Math.sin(a) * r, Math.cos(a) * r, 5];
+      }
+      const x = bad ? -9.5 + (t / 0.6) * 9.25 : -9.5 + t * 24;
+      const near = Math.exp(-(x * x) / 9);
+      const r = x < 0 ? THREE.MathUtils.lerp(far, inner, near) : inner * (1 - 0.12 * near) + x * 0.05;
+      const wob = x < 0 ? Math.sin(x * 0.9 + w) * 0.22 * (1 - near) : 0;
+      return [x, Math.sin(a) * r + wob, Math.cos(a) * r, bad ? 5 : x < 0 ? 0.35 : 0.9];
     };
-    if (u < 0.46) { // commits
-      const p = at([0, 0.3, 0.5, 0.7, 1][(i / arms.length | 0) % 5]);
-      return ball(p[0], p[1], p[2], 0.14, 0.95);
-    }
-    const p = at(R());
-    return [p[0] + j(), p[1] + j(), p[2] + j(), 0.28 + R() * 0.35];
   });
+  const paths = [...wires, ...calls], row = (i: number) => (i + 0.5) / paths.length;
+  const grains = fill(n, (i, u) => {
+    if (u < 0.28) return [row(i % WIRES), R(), 0.035, LOOP + 0.025];
+    if (u < 0.31) { const a = R() * TAU, q = 2.5 + gauss() * 0.03; return [gauss() * 0.03, Math.sin(a) * q, Math.cos(a) * q, 1]; }
+    if (u < 0.35) { const a = R() * TAU, r = 2.4 * Math.sqrt(R()); return [gauss() * 0.04, Math.sin(a) * r, Math.cos(a) * r, 0.14]; } // the membrane
+    const lane = i % CALLS, pace = lane % 4 ? 0.07 : 0.1;
+    return u < 0.55 ? [row(WIRES + lane), R(), pace, OPEN + 0.03] : [row(WIRES + lane), comet(4, lane * 0.37, 0.08), pace, OPEN + 0.09];
+  });
+  return { grains, lanes: lay(paths, (i) => i < WIRES), rows: paths.length };
 };
 
-/** Disciplines: three rings that hold each other, one per field. */
-export const rings = (n: number) =>
-  fill(n, (i) => {
-    const k = i % 3, a = R() * TAU, b = wound(a, 10, 7), t = 0.21 + gauss() * 0.01;
-    const r = 1.75 + Math.cos(b) * t;
-    const p = new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, Math.sin(b) * t);
-    p.applyEuler(new THREE.Euler(1.05, 0, 0)).applyAxisAngle(new THREE.Vector3(0, 0, 1), (k * TAU) / 3);
-    const o = (k * TAU) / 3 + Math.PI / 2;
-    return [p.x + Math.cos(o) * 1.12, p.y + Math.sin(o) * 1.12, p.z, 2 + k];
+/** Open source: branches leave the trunk, carry their commits, and merge. */
+export const branches = (n: number): Moving => {
+  const ARMS = 15;
+  const arms = Array.from({ length: ARMS }, (_, i) => {
+    const from = -7.5 + (i / ARMS) * 12 + R();
+    const long = 2.2 + R() * 3, a = i * 2.4, h = 0.9 + R() * 1.9;
+    return (t: number): Point => {
+      const up = Math.min(1, Math.min(t, 1 - t) * 3.4), e = up * up * (3 - 2 * up) * h;
+      return [from + t * long, Math.cos(a) * e, Math.sin(a) * e, 0.55];
+    };
   });
+  const paths = [...arms, (t: number): Point => [-10 + t * 20, 0, 0, 0.85]], row = (i: number) => (i + 0.5) / paths.length;
+  const grains = fill(n, (i, u) => {
+    const arm = i % ARMS;
+    if (u < 0.1) return [row(ARMS), R(), 0.05, OPEN + 0.09];
+    if (u < 0.26) return [row(ARMS), comet(7, 0, 0.05), 0.05, OPEN + 0.16];
+    if (u < 0.44) { const p = arms[arm]([0, 0.3, 0.5, 0.7, 1][((i / ARMS) | 0) % 5]); return ball(p[0], p[1], p[2], 0.14, 0.95); } // commits
+    return u < 0.72 ? [row(arm), R(), 0.1, OPEN + 0.05] : [row(arm), comet(2, arm * 0.31, 0.14), 0.16, OPEN + 0.08];
+  });
+  return { grains, lanes: lay(paths, () => false), rows: paths.length };
+};
+
+/** Disciplines: three rings that hold each other, one per field, their wires running round. */
+export const rings = (n: number): Moving => {
+  const WIRES = 10, tilt = new THREE.Euler(1.05, 0, 0), front = new THREE.Vector3(0, 0, 1);
+  const paths = Array.from({ length: 3 * WIRES }, (_, i) => {
+    const k = (i / WIRES) | 0, o = (k * TAU) / 3 + Math.PI / 2;
+    return (t: number): Point => {
+      const a = t * TAU, b = ((i % WIRES) / WIRES) * TAU + a * 7, r = 1.75 + Math.cos(b) * 0.21;
+      const p = new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, Math.sin(b) * 0.21).applyEuler(tilt).applyAxisAngle(front, (k * TAU) / 3);
+      return [p.x + Math.cos(o) * 1.12, p.y + Math.sin(o) * 1.12, p.z, 2 + k];
+    };
+  });
+  const grains = fill(n, (i, u) => {
+    const lane = i % paths.length, at = (lane + 0.5) / paths.length;
+    return u < 0.8 ? [at, R(), 0.045, LOOP + 0.018] : [at, comet(1, lane * 0.23, 0.2), 0.045, LOOP + 0.03];
+  });
+  return { grains, lanes: lay(paths, () => true), rows: paths.length };
+};
 
 /** Model Surgery: two networks joined where their neurons overlap. */
-export const merge = (n: number) =>
-  fill(n, (i, u) => {
-    const side = i % 2 ? 1 : -1, r = 2.35, half = 1.35; // half the distance between the two
-    if (u < 0.16) { // what they share
+export const merge = (n: number): Moving => {
+  const WIRES = 22, r = 2.35, half = 1.35; // half the distance between the two
+  const paths = Array.from({ length: 2 * WIRES }, (_, i) => {
+    const side = i % 2 ? 1 : -1, turn = (((i / 2) | 0) / WIRES) * TAU;
+    return (t: number): Point => { // each is one wire ball, wound from pole to pole
+      const y = 1 - 2 * t, s = Math.sqrt(Math.max(0, 1 - y * y)), a = turn + side * Math.asin(y) * 2.2;
+      const x = Math.cos(a) * s * r + side * half, z = Math.sin(a) * s * r;
+      return [x, y * r, z, Math.hypot(x + side * half, y * r, z) < r ? 1 : side > 0 ? 3 : 2];
+    };
+  });
+  const grains = fill(n, (i, u) => {
+    if (u < 0.14) { // what they share
       const cap = Math.sqrt(r * r - half * half) * Math.sqrt(R()), a = R() * TAU;
       const deep = Math.sqrt(r * r - cap * cap) - half;
       return [(R() * 2 - 1) * deep, Math.sin(a) * cap, Math.cos(a) * cap, 0.5 + R() * 0.4];
     }
-    // each is one wire ball, wound from pole to pole
-    const y = 1 - 2 * R(), s = Math.sqrt(1 - y * y), a = (((R() * 22) | 0) / 22) * TAU + side * Math.asin(y) * 2.2;
-    const x = Math.cos(a) * s * r + side * half + gauss() * 0.012;
-    const shared = Math.hypot(x + side * half, y * r, Math.sin(a) * s * r) < r;
-    return [x, y * r + gauss() * 0.012, Math.sin(a) * s * r, shared ? 1 : side > 0 ? 3 : 2];
+    const lane = i % paths.length, at = (lane + 0.5) / paths.length;
+    return u < 0.75 ? [at, R(), 0.03, OPEN + 0.022] : [at, comet(2, lane * 0.61, 0.16), 0.06, OPEN + 0.035];
   });
+  return { grains, lanes: lay(paths, () => false), rows: paths.length };
+};
 
-/** A loop with one bright stop per stage. */
-export const loop = (stops: number) => (n: number) =>
-  fill(n, (i, u) => {
-    const at = (t: number) => {
-      const d = 1 + Math.sin(t) ** 2;
-      return [(4.6 * Math.cos(t)) / d, (4.2 * Math.sin(t) * Math.cos(t)) / d, Math.sin(t) * 1.2] as const;
-    };
-    if (u < 0.3) { const p = at(((i % stops) / stops) * TAU + (stops === 5 ? 0.5 : 0)); return ball(p[0], p[1], p[2], 0.27, 0.6 + R() * 0.4); }
-    const t = R() * TAU, p = at(t), q = 0.24 + gauss() * 0.01, a = wound(t, 7, 11);
-    return [p[0] + Math.cos(a) * q * 0.5, p[1] + Math.sin(a) * q, p[2] + Math.cos(a) * q, 0.25 + R() * 0.4];
+/** A loop with one bright stop per stage, and a model on its way round. */
+export const loop = (stops: number) => (n: number): Moving => {
+  const WIRES = 7;
+  const middle = (t: number) => {
+    const d = 1 + Math.sin(t) ** 2;
+    return [(4.6 * Math.cos(t)) / d, (4.2 * Math.sin(t) * Math.cos(t)) / d, Math.sin(t) * 1.2] as const;
+  };
+  const paths = [
+    ...Array.from({ length: WIRES }, (_, i) => (t: number): Point => {
+      const p = middle(t * TAU), a = (i / WIRES) * TAU + t * TAU * 11;
+      return [p[0] + Math.cos(a) * 0.12, p[1] + Math.sin(a) * 0.24, p[2] + Math.cos(a) * 0.24, 0.55];
+    }),
+    (t: number): Point => [...middle(t * TAU), 1] as const,
+  ];
+  const row = (i: number) => (i + 0.5) / paths.length;
+  const grains = fill(n, (i, u) => {
+    if (u < 0.22) { const p = middle(((i % stops) / stops) * TAU + (stops === 5 ? 0.5 : 0)); return ball(p[0], p[1], p[2], 0.25, 0.6 + R() * 0.4); }
+    return u < 0.82 ? [row(i % WIRES), R(), 0.03, LOOP + 0.02] : [row(WIRES), comet(3, 0, 0.1), 0.1, LOOP + 0.13];
   });
+  return { grains, lanes: lay(paths, () => true), rows: paths.length };
+};
 
 /** Penny: reads bend round a dead exchange-rate service; writes stop at it. */
-export const bend = (n: number) =>
-  fill(n, (i, u) => {
-    const j = () => gauss() * 0.03;
-    if (u < 0.16) return ball(0, 0, 0, 1.05, 0.12 + R() * 0.2);
-    const row = i % 16, y0 = (row - 7.5) * 0.36, write = Math.abs(y0) < 0.95;
-    const z = gauss() * 0.5;
-    if (write) {
-      const stop = -Math.sqrt(Math.max(0, 1.5 - y0 * y0)) - 0.05;
-      const s = R();
-      if (s > 0.82) return [stop + gauss() * 0.05, y0 + j(), z * 0.5, 5];
-      return [-8 + (s / 0.82) * (8 + stop), y0 + j(), z * 0.5, 0.4];
-    }
-    const x = -8 + R() * 16;
-    const push = (1.5 * Math.exp(-(x * x) / 3.2)) / (0.6 + Math.abs(y0));
-    return [x, y0 + Math.sign(y0) * push + j(), z + j(), 0.35 + R() * 0.45];
+export const bend = (n: number): Moving => {
+  const ROWS = 16, DEEP = 3;
+  const reach = (y0: number) => -Math.sqrt(Math.max(0, 1.5 - y0 * y0)) - 0.05;
+  const writes = (y0: number) => Math.abs(y0) < 0.95;
+  const level = (i: number) => ((i % ROWS) - 7.5) * 0.36;
+  const paths = Array.from({ length: ROWS * DEEP }, (_, i) => {
+    const y0 = level(i), z = (((i / ROWS) | 0) - 1) * 0.42;
+    return (t: number): Point => {
+      if (writes(y0)) return [-9 + t * (9 + reach(y0)), y0, z * 0.5, 0.5];
+      const x = -9 + t * 18, push = (1.5 * Math.exp(-(x * x) / 3.2)) / (0.6 + Math.abs(y0));
+      return [x, y0 + Math.sign(y0) * push, z, 0.62];
+    };
   });
+  const grains = fill(n, (i, u) => {
+    if (u < 0.14) return ball(0, 0, 0, 1.05, 0.12 + R() * 0.2);
+    const lane = i % paths.length, at = (lane + 0.5) / paths.length, y0 = level(lane);
+    if (writes(y0) && u < 0.3) return [reach(y0) + gauss() * 0.05, y0 + gauss() * 0.06, gauss() * 0.3, 5]; // stopped
+    return u < 0.6 ? [at, R(), 0.07, OPEN + 0.05] : [at, comet(5, lane * 0.37, 0.07), 0.07, OPEN + 0.08];
+  });
+  return { grains, lanes: lay(paths, () => false), rows: paths.length };
+};
 
 /** Loose dust, all around. */
 export const drift = (n: number) =>

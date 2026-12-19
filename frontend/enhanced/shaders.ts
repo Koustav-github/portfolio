@@ -24,23 +24,36 @@ precision highp float;
 in vec2 vUv;
 layout(location=0) out vec4 oPos;
 layout(location=1) out vec4 oVel;
-uniform sampler2D tPos,tVel,tA,tB;
+uniform sampler2D tPos,tVel,tA,tB,tLaneA,tLaneB;
+uniform float uFlow;
 uniform vec3 offA,offB,uRay,uEye;
 uniform vec2 uScale,uSpin;
 uniform float uT,uTime,uDt,uHold,uPush,uShock,uStart;
 uniform vec3 uShockAt;
 vec3 hash3(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(443.897,441.423,437.195));q+=dot(q,q.yzx+19.19);return fract((q.xxy+q.yzz)*q.zyx);}
 vec3 place(vec4 s,vec3 off,float scale,float a){float c=cos(a),n=sin(a);return off+scale*vec3(c*s.x+n*s.z,s.y,c*s.z-n*s.x);}
+// a grain that rides a lane is stored as (lane, start, laps a second, 10 or 20 + stray); see Moving in shapes.ts
+vec3 ball(vec3 r){float z=r.x*2.-1.,a=r.y*6.2832;return vec3(sqrt(1.-z*z)*vec2(cos(a),sin(a)),z)*r.z*.5;}
+vec4 ride(vec4 s,sampler2D lanes,vec3 r,out bool lapped){
+  lapped=false;if(s.w<9.)return s;
+  bool loop=s.w>=20.;float f=fract(s.y+uFlow*s.z);
+  lapped=!loop&&f<s.z*uDt*1.6;
+  float u=loop?f+.5/256.:(f*255.+.5)/256.;
+  float tone=texelFetch(lanes,ivec2(min(255,int(f*256.)),int(s.x*float(textureSize(lanes,0).y))),0).w;
+  return vec4(texture(lanes,vec2(u,s.x)).xyz+ball(r)*fract(s.w),tone);
+}
 void main(){
-  vec4 A=texture(tA,vUv),B=texture(tB,vUv),P=texture(tPos,vUv);
+  vec4 P=texture(tPos,vUv);
   vec3 vel=texture(tVel,vUv).xyz;
   vec3 r=hash3(vUv*97.);
+  bool lapA,lapB;
+  vec4 A=ride(texture(tA,vUv),tLaneA,r,lapA),B=ride(texture(tB,vUv),tLaneB,r,lapB);
   // grains leave one after another, so a shape pours into the next
   float m=smoothstep(r.x*.62,r.x*.62+.38,uT);
   vec3 goal=mix(place(A,offA,uScale.x,uSpin.x),place(B,offB,uScale.y,uSpin.y),m);
   float moving=4.*m*(1.-m);
   vec3 pos=P.xyz;
-  if(uStart>.5){oPos=vec4(goal,A.w);oVel=vec4(0.);return;}
+  if(uStart>.5||(m>.99?lapB:m<.01&&lapA)){oPos=vec4(goal,m>.5?B.w:A.w);oVel=vec4(0.);return;}
   // a slow current: sines folded into each other, far cheaper than noise
   vec3 q=goal*.9+uTime*.21;
   vec3 flow=sin(q.yzx*1.3+1.7*sin(q.zxy*.7+r.x))+.5*sin(q.zxy*2.3-uTime*.3+2.*sin(q.yzx*1.1));
@@ -78,7 +91,7 @@ void main(){
   float size=uSize*(.55+rnd*rnd*1.5)*(1.+blur);
   gl_PointSize=clamp(size/-mv.z,1.,22.);
   float small=min(1.,(size/-mv.z));
-  vAlpha=uAlpha*uMirror*bright*small*small*smoothstep(1.5,4.,-mv.z)/((1.+blur)*(1.+blur*.8));
+  vAlpha=uAlpha*uMirror*bright*small*small*smoothstep(.35,1.5,-mv.z)/((1.+blur)*(1.+blur*.8));
   vColor=c*(1.+min(.8,length(vel)*.1));
   gl_Position=projectionMatrix*mv;
 }`;
@@ -138,7 +151,7 @@ export const WALL_VERTEX = /* glsl */ `out vec3 vDir;void main(){vDir=position;g
 
 /** Lens and film: slight fringing, a curve, a vignette, grain. */
 export const FILM = /* glsl */ `
-precision highp float;in vec2 vUv;out vec4 o;uniform sampler2D tDiffuse;uniform float uTime,uFade,uDim;
+precision highp float;in vec2 vUv;out vec4 o;uniform sampler2D tDiffuse;uniform float uTime,uFade,uDim;uniform vec3 uText;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 float lum(vec2 u){float l=dot(texture(tDiffuse,u).rgb,vec3(.3,.59,.11));return l/(1.+l);}
 vec3 tap(vec2 u,vec2 k){return min(vec3(texture(tDiffuse,u+k).r,texture(tDiffuse,u).g,texture(tDiffuse,u-k).b),vec3(6.));}
@@ -151,6 +164,8 @@ void main(){vec2 c=vUv-.5;float r=dot(c,c);vec2 k=c*r*.005;
  vec2 dir=vec2(sw+se-nw-ne,nw+sw-ne-se);
  dir=clamp(dir/(min(abs(dir.x),abs(dir.y))+max((nw+ne+sw+se)*.03,.008)),-6.,6.)*px*step(.06,hi-lo);
  vec3 x=.5*(tap(vUv-dir*.1667,k)+tap(vUv+dir*.1667,k));
+ // darker where there is text: above x, and between z and y
+ x*=1.-.85*max(smoothstep(uText.x-.05,uText.x+.07,vUv.y),smoothstep(uText.y+.09,uText.y-.04,vUv.y)*smoothstep(uText.z-.05,uText.z+.07,vUv.y));
  x=aces(x*1.05*(1.-uDim))*(1.-r*.62);x=pow(x,vec3(1./2.2));
  x+=(h(gl_FragCoord.xy+fract(uTime)*641.)-.5)*.028;
  o=vec4(x*uFade,1.);}`;

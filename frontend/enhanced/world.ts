@@ -5,9 +5,11 @@ import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
-import { lettering, onSurface, portrait, type Shape } from "./shapes";
+import { LANE, lettering, onSurface, portrait, type Moving, type Shape } from "./shapes";
 import { PAGES, SCENES, SHAPES, type Scene } from "./scenes";
 import * as glsl from "./shaders";
+import { createSound, type Sound } from "./sound";
+import { createSparks, penTrack } from "./sparks";
 import { BUSY } from "@/lib/enhance";
 
 /**
@@ -40,7 +42,7 @@ const LEVELS = [
 
 /** `words` is where the section's text begins; null where it sits beside the shape. */
 type Stop = { scene: Scene; top: number; words: number | null };
-type Page = { geometry: THREE.BufferGeometry; seconds: number; width: number; metal: THREE.Color[]; rest: number };
+type Page = { geometry: THREE.BufferGeometry; seconds: number; width: number; metal: THREE.Color[]; rest: number; pen: ReturnType<typeof penTrack> };
 
 const sections = (): Stop[] =>
   Array.from(document.querySelectorAll<HTMLElement>("main [data-scene]"), (el) => {
@@ -133,6 +135,11 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
   const title = new THREE.Mesh(new THREE.BufferGeometry(), metal);
   title.frustumCulled = false;
   scene.add(title);
+  const sparks = keep(createSparks(touch ? 260 : 620));
+  scene.add(sparks.lines);
+  // the pen's glow while it writes; afterwards a lamp that follows the pointer
+  const lamp = new THREE.PointLight(0xffffff, 0, 0, 2);
+  scene.add(lamp);
 
   const pages = new Map<string, Page>();
   const pageKey = (p: string) => (PAGES[p] ? p : PAGES["/" + p.split("/")[1]] ? "/" + p.split("/")[1] : "/");
@@ -141,7 +148,7 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
     if (!made) {
       const def = PAGES[k];
       const { geometry, seconds } = lettering(def.lines, def.width);
-      made = { geometry: keep(geometry), seconds, width: def.width, metal: def.metal.map((c) => new THREE.Color(c)), rest: 0.4 - geometry.boundingBox!.min.y };
+      made = { geometry: keep(geometry), seconds, width: def.width, metal: def.metal.map((c) => new THREE.Color(c)), rest: 0.4 - geometry.boundingBox!.min.y, pen: penTrack(geometry) };
       pages.set(k, made);
     }
     return made;
@@ -157,7 +164,17 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
       count: 2, type: float ? THREE.FloatType : THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false,
     }));
   let now = makeState(), next = makeState();
-  const textures = new Map<string, THREE.DataTexture>();
+  const textures = new Map<string, { grains: THREE.DataTexture; lanes: THREE.DataTexture }>();
+  // half floats, because those can always be read between two points
+  const toLanes = (s: Shape, rows: number) => {
+    const t = keep(new THREE.DataTexture(Uint16Array.from(s, THREE.DataUtils.toHalfFloat), LANE, rows, THREE.RGBAFormat, THREE.HalfFloatType));
+    t.magFilter = t.minFilter = THREE.LinearFilter;
+    t.wrapS = THREE.RepeatWrapping;
+    t.needsUpdate = true;
+    renderer.initTexture(t);
+    return t;
+  };
+  const still = toLanes(new Float32Array(LANE * 4), 1);
   const toTexture = (s: Shape) => {
     const t = keep(new THREE.DataTexture(s as Float32Array<ArrayBuffer>, side, side, THREE.RGBAFormat, THREE.FloatType));
     t.needsUpdate = true;
@@ -168,15 +185,15 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
   const loadShape = async (s: Scene, k: string) => {
     const name = shapeKey(s, k);
     if (textures.has(name)) return;
-    const made = s.shape === "title" ? onSurface(count, makePage(k).geometry) : s.shape === "portrait" ? await portrait(count) : SHAPES[s.shape](count);
-    textures.set(name, toTexture(made));
+    const made: Shape | Moving = s.shape === "title" ? onSurface(count, makePage(k).geometry) : s.shape === "portrait" ? await portrait(count) : SHAPES[s.shape](count);
+    textures.set(name, "lanes" in made ? { grains: toTexture(made.grains), lanes: toLanes(made.lanes, made.rows) } : { grains: toTexture(made), lanes: still });
   };
-  textures.set("drift", toTexture(SHAPES.drift(count)));
+  textures.set("drift", { grains: toTexture(SHAPES.drift(count) as Shape), lanes: still });
 
   const step = keep(raw({
     vertexShader: glsl.QUAD, fragmentShader: glsl.DUST_STEP, depthTest: false, depthWrite: false,
     uniforms: {
-      tPos: { value: null }, tVel: { value: null }, tA: { value: null }, tB: { value: null },
+      tPos: { value: null }, tVel: { value: null }, tA: { value: null }, tB: { value: null }, tLaneA: { value: null }, tLaneB: { value: null }, uFlow: { value: 0 },
       offA: { value: new THREE.Vector3() }, offB: { value: new THREE.Vector3() },
       uScale: { value: new THREE.Vector2(1, 1) }, uSpin: { value: new THREE.Vector2() },
       uT: { value: 0 }, uTime: { value: 0 }, uDt: { value: 0 }, uStart: { value: 1 },
@@ -208,10 +225,11 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
   }));
   const dust = new THREE.Points(grains, dustLook);
   dust.frustumCulled = false;
+  let glow = 2.2;
   let mirrored = 1; // loose dust is left out of the water's reflection
   dust.onBeforeRender = (_r, _s, through) => {
     const direct = through === camera;
-    dustLook.uniforms.uMirror.value = direct ? 1 : mirrored * 2.2; // the water shows a blur, so fewer grains, each brighter
+    dustLook.uniforms.uMirror.value = direct ? 1 : mirrored * glow; // the water shows a blur, so fewer grains, each brighter
     grains.setDrawRange(0, Math.floor(count * LEVELS[level].dust * (direct ? 1 : mirrored > 0.01 ? 0.4 : 0)));
   };
   scene.add(dust);
@@ -270,8 +288,10 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
   /* ── lens ──────────────────────────────────────────────── */
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }));
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.16, 0.45, 1);
+  // a highlight far brighter than the rest would bloom into a square
+  bloom.materialHighPassFilter.fragmentShader = bloom.materialHighPassFilter.fragmentShader.replace("vec4 texel = texture2D( tDiffuse, vUv );", "vec4 texel = min( texture2D( tDiffuse, vUv ), vec4( 5.0 ) );");
   const film = new ShaderPass(
-    raw({ vertexShader: glsl.QUAD, fragmentShader: glsl.FILM, uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uFade: { value: 0 }, uDim: { value: 0 } } }),
+    raw({ vertexShader: glsl.QUAD, fragmentShader: glsl.FILM, uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uFade: { value: 0 }, uDim: { value: 0 }, uText: { value: new THREE.Vector3(9, -9, -9) } } }),
   );
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(bloom);
@@ -300,11 +320,14 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
     measure();
   };
 
+  let sound: Sound | null = null;
+  let written = false;
   let started = 0; // seconds since this page's title began to be written
   const enter = () => {
     title.geometry = page.geometry;
     title.position.y = page.rest;
     started = 0;
+    written = false;
     measure();
   };
   const loadPage = async (k: string, report?: (x: number) => void) => {
@@ -338,19 +361,31 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
   const ray = new THREE.Ray();
   const mouse = new THREE.Vector2(), eased = new THREE.Vector2(), last = new THREE.Vector2();
   let speed = 0, holding = false, held = 0;
-  const onMove = (e: PointerEvent) => void mouse.set((e.clientX / w) * 2 - 1, 1 - (e.clientY / h) * 2);
+  let grabbed = false, angle = 0, spun = 0, tip = 0, pulled = 0; // the title, turned by hand
+  const onMove = (e: PointerEvent) => {
+    mouse.set((e.clientX / w) * 2 - 1, 1 - (e.clientY / h) * 2);
+    if (!grabbed) return;
+    pulled += e.movementX * 0.007;
+    canvas.dispatchEvent(new Event("spun"));
+    tip = clamp(tip + e.movementY * 0.003, -0.5, 0.5);
+  };
   const onDown = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse" || e.button || (e.target as Element).closest(BUSY)) return;
+    if (e.pointerType !== "mouse" || e.button) return;
+    const on = e.target as Element, name = on.closest("[data-hero] [data-signature]");
+    if (!name && on.closest(BUSY)) return;
     e.preventDefault(); // holding is not the start of a text selection
-    holding = true;
+    if (name || metalShown) grabbed = title.visible;
+    else holding = true;
   };
   const onUp = () => {
     if (holding && held > 0.3) {
       canvas.dispatchEvent(new Event("held"));
       step.uniforms.uShock.value = 0;
+      sound?.burst();
       (step.uniforms.uShockAt.value as THREE.Vector3).copy(ray.direction).multiplyScalar(dustLook.uniforms.uFocus.value).add(camera.position);
     }
-    holding = false;
+    if (grabbed && Math.abs(spun) > 1.5) sound?.ring(Math.min(1, Math.abs(spun) / 8));
+    holding = grabbed = false;
   };
   const resized = new ResizeObserver(measure);
   resized.observe(document.body);
@@ -366,9 +401,13 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
   const metals = page.metal.map((c) => c.clone());
   let shift = 0, time = 0, then = 0, frame = 0, first = true, scrolled = scrollY;
   let spent = 0, frames = 0, slow = 0, dusty = false;
+  let metalShown = true;
 
   const isTitle = (s: Scene) => s.solid === "title";
-  const aim = (s: Scene, out: THREE.Vector3, target: THREE.Vector3, along: number) => {
+  const via = new THREE.Vector3(), far = new THREE.Vector3();
+  /** How far the flight through a section's shape has come, 0 to 1. */
+  const flown = (s: Stop) => (calm || s.words === null || !s.scene.fly ? 0 : 1 - smooth(h * 0.6, h * 1.35, s.words - scrollY));
+  const aim = (s: Scene, out: THREE.Vector3, target: THREE.Vector3, along: number, fly: number) => {
     target.fromArray(s.look);
     out.fromArray(s.cam);
     if (isTitle(s)) {
@@ -379,6 +418,11 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
     const wide = isTitle(s) ? page.width * 1.22 : s.wide;
     const need = wide / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * camera.aspect);
     out.sub(target).multiplyScalar(Math.max(1, need / out.length())).add(target);
+    if (fly && s.fly) { // a curve from here, bent towards `via`
+      const a = (1 - fly) ** 2, b = 2 * fly * (1 - fly), c = fly * fly;
+      out.multiplyScalar(a).addScaledVector(via.fromArray(s.fly.via), b).addScaledVector(far.fromArray(s.fly.cam), c);
+      target.lerp(far.fromArray(s.fly.look), fly * fly * (3 - 2 * fly));
+    }
     out.y = Math.max(0.7, out.y);
   };
   const offset = (s: Scene, out: THREE.Vector3) => {
@@ -427,13 +471,14 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
 
     // camera
     eased.lerp(mouse, ease(calm ? 0 : 3));
-    aim(B, wantEye, wantLook, along);
+    const flight = flown(stops[i]);
+    aim(B, wantEye, wantLook, along, flight);
     if (t < 1) {
-      aim(A, eyeA, lookA, 1);
+      aim(A, eyeA, lookA, 1, i ? flown(stops[i - 1]) : 0);
       wantEye.lerpVectors(eyeA, wantEye, e);
       wantLook.lerpVectors(lookA, wantLook, e);
     }
-    wantEye.x += eased.x * 0.9; // the head turns with the pointer
+    wantEye.x += eased.x * 0.9 * (1 - flight * 0.7); // the head turns with the pointer
     wantEye.y = Math.max(0.6, wantEye.y + eased.y * 0.35);
     camera.position.lerp(wantEye, ease(3.2));
     look.lerp(wantLook, ease(3.2));
@@ -455,6 +500,36 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
     write.value = calm ? 2 : started / (page.seconds * 1.25);
     gone.value = isTitle(B) ? (t < 1 ? 1 - smooth(0.5, 0.98, t) : 0) : isTitle(A) ? smooth(0.02, 0.5, t) : 1;
     title.visible = gone.value < 1;
+    metalShown = isTitle(B) && t >= 1;
+    if (grabbed) {
+      spun = clamp(lerp(spun, pulled / dt, 0.4), -16, 16);
+      angle += pulled;
+      pulled = 0;
+    } else { // let go, it spins down and swings back to face you
+      spun = (spun - Math.sin(angle) * 9 * dt) * Math.exp(-dt * (gone.value > 0 ? 6 : 1.15));
+      angle += spun * dt;
+      tip *= Math.exp(-dt * 2.5);
+      if (gone.value > 0) angle = lerp(angle, Math.round(angle / (Math.PI * 2)) * Math.PI * 2, ease(7));
+    }
+    title.rotation.set(tip, angle + eased.x * 0.07, 0);
+
+    // the pen: a glow and sparks at the point that is being written
+    const nib = !calm && write.value < 1 && metalShown ? page.pen(write.value) : null;
+    if (nib) {
+      spot.set(nib[0], nib[1], 0.25).applyEuler(title.rotation).add(title.position);
+      sparks.throw(spot.x, spot.y, spot.z, Math.ceil(dt * (touch ? 130 : 320) * Math.random() * 1.4));
+      lamp.position.copy(spot).setZ(1.1);
+      lamp.color.setRGB(1, 0.5, 0.16);
+      lamp.intensity = 26;
+    } else {
+      lamp.color.lerp(metals[0], ease(3));
+      lamp.intensity += ((metalShown ? 15 : 0) - lamp.intensity) * ease(3);
+    }
+    if (!written && write.value > 1.02 && metalShown) {
+      written = true;
+      sound?.ring(0.8);
+      canvas.dispatchEvent(new Event("written"));
+    }
 
     // dust
     let alpha = lerp(A.dust ?? 1, B.dust ?? 1, e);
@@ -466,6 +541,7 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
     const behind = lerp(i ? read(stops[i - 1]) : 0, read(stops[i]), e);
     alpha *= 1 - behind * 0.86;
     mirrored = lerp(A.shape === "drift" ? 0 : 1, B.shape === "drift" ? 0 : 1, e);
+    glow = isTitle(B) ? 2.2 : 1.3 - flight;
     metal.color.copy(metals[1]).lerp(metals[0], 0.35).multiplyScalar(1 - behind * 0.9);
     paint.uAlpha.value += (alpha * (camera.aspect < 1.1 ? 0.75 : 1) - paint.uAlpha.value) * ease(8);
     if (!dusty && t >= 1 && !isTitle(B) && B.shape !== "drift") {
@@ -474,8 +550,12 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
     }
     const u = step.uniforms;
     const pick = (s: Scene) => textures.get(shapeKey(s, key)) ?? textures.get("drift")!;
-    u.tA.value = pick(A);
-    u.tB.value = pick(B);
+    const from = pick(A), into = pick(B);
+    u.tA.value = from.grains;
+    u.tLaneA.value = from.lanes;
+    u.tB.value = into.grains;
+    u.tLaneB.value = into.lanes;
+    u.uFlow.value = calm ? 0 : time;
     offset(A, u.offA.value);
     offset(B, u.offB.value);
     u.uScale.value.set(A.scale ?? 1, B.scale ?? 1);
@@ -487,6 +567,10 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
 
     ray.origin.copy(camera.position);
     ray.direction.set(mouse.x, mouse.y, 0.5).unproject(camera).sub(camera.position).normalize();
+    if (!nib && metalShown) { // the lamp, held just in front of the metal
+      const d = (1.5 - ray.origin.z) / Math.min(-0.05, ray.direction.z);
+      lamp.position.lerp(spot.copy(ray.direction).multiplyScalar(d).add(ray.origin), ease(7));
+    }
     const moved = first ? 0 : mouse.distanceTo(last);
     last.copy(mouse);
     speed += (Math.min(1, moved * 14) - speed) * ease(moved > 0.002 ? 14 : 4);
@@ -508,7 +592,7 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
     paint.tPos.value = now.textures[0];
     paint.tVel.value = now.textures[1];
     paint.uTime.value = calm ? 0 : time;
-    paint.uFocus.value = camera.position.distanceTo(spot.set(u.offB.value.x, u.offB.value.y, 0));
+    paint.uFocus.value = lerp(camera.position.distanceTo(spot.set(u.offB.value.x, u.offB.value.y, 0)), 5.5, flight);
     paint.uSize.value = h * LEVELS[level].ratio * 0.034 * Math.sqrt(1 / LEVELS[level].dust);
 
     // water: the pointer draws on it, and now and then a drop falls
@@ -521,6 +605,7 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
     }
     drip.set(0, 0, 0);
     if (!calm && Math.random() < dt * 0.55) drip.set(0.5 + (Math.random() - 0.5) * 0.55, 0.5 + (Math.random() - 0.5) * 0.35, 0.09);
+    sparks.step(dt, (x, z) => void drip.set(x / SPAN + 0.5, z / SPAN + 0.5, 0.05));
     waves.uniforms.tH.value = wave.texture;
     quad.material = waves;
     renderer.setRenderTarget(wave2);
@@ -538,11 +623,18 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
       screens.position.set(0, 2.9 - (1 - show) * 5.5, -3.2);
       fronts.forEach((m) => m.color.setScalar(0.5 * (1 - behind * 0.9)));
     }
+    sound?.update(Math.min(1, Math.abs(y - scrolled) / dt / 2600 + speed * 0.3 + Math.abs(spun) * 0.04), nib ? 1 : 0, held);
     scrolled = y;
 
     const f = film.uniforms;
     f.uTime.value = time;
     f.uFade.value = Math.min(1, f.uFade.value + dt / 0.9);
+    const line = (at: number) => 1 - (at - y) / h; // a place on the page, up the screen
+    f.uText.value.set(
+      i && stops[i - 1].words !== null ? line(stops[i].top) : 9,
+      stops[i].words === null ? -9 : line(stops[i].words!),
+      stops[i + 1] ? line(stops[i + 1].top) : -9,
+    );
     f.uDim.value += (behind * 0.42 - f.uDim.value) * ease(2.2);
     composer.render(dt);
     first = false;
@@ -551,7 +643,9 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
   const site = document.querySelector<HTMLElement>("[data-site]");
   const tick = (ms: number) => {
     frame = requestAnimationFrame(tick);
-    if (document.hidden || site?.inert) then = ms; // out of sight: rest
+    const rest = document.hidden || !!site?.inert;
+    sound?.rest(rest);
+    if (rest) then = ms; // out of sight
     else draw(ms);
   };
   // frames drawn before anything is shown: the first one seen isn't a stall,
@@ -587,12 +681,19 @@ export async function createWorld(canvas: HTMLCanvasElement, path: string, progr
     /** Plays the opening from the first stroke. */
     begin() {
       started = 0;
+      written = false;
       film.uniforms.uFade.value = 0;
       first = true;
       measure();
     },
+    /** Called from a click, as browsers ask before they play anything. */
+    hear(on: boolean) {
+      sound?.stop();
+      sound = on ? createSound() : null;
+    },
     dispose() {
       cancelAnimationFrame(frame);
+      sound?.stop();
       resized.disconnect();
       removeEventListener("resize", fit);
       removeEventListener("pointermove", onMove);
